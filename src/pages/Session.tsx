@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Card, PageHeader, Progress } from '../components/ui';
+import { Headphones, Layers, Mic, PartyPopper, PenLine, Repeat, Timer, type LucideIcon } from 'lucide-react';
+import { Card, PageHeader, Progress, TONES, type Tone } from '../components/ui';
+import { play } from '../lib/sound';
 import { ChunkList } from '../components/ChunkList';
 import { Listening, Practice, SelfRating } from '../components/exercises';
 import { Recorder } from '../components/Recorder';
@@ -9,6 +11,10 @@ import { LESSONS, ROLEPLAY, type Lesson } from '../content/week1';
 import { dayKey } from '../lib/dates';
 import { addActivity, blocksOf, doneMinutes, spentSeconds, stopTimer, type BlockId, type DaySession } from '../lib/state';
 import { update, useStore } from '../lib/store';
+
+const LOOK: Record<BlockId, [LucideIcon, Tone]> = {
+  chunks: [Layers, 'violet'], listening: [Headphones, 'cyan'], speaking: [Mic, 'pink'], grammar: [PenLine, 'amber'], review: [Repeat, 'green'],
+};
 
 const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 
@@ -54,9 +60,11 @@ export default function Session() {
   const touched = Object.keys(day.done).length > 0 || Object.keys(day.seconds).length > 0 || !!day.running;
   const goal = blocks.reduce((n, b) => n + b.minutes, 0);
   const minutes = doneMinutes(day);
+  const [icon, tone] = LOOK[block.id];
   const spent = spentSeconds({ ...day, seconds: { [block.id]: day.seconds[block.id] }, running: day.running?.block === block.id ? day.running : null });
 
   function complete() {
+    play('ok');
     update((st) => {
       const d = stopTimer(st.sessions[date] ?? day);
       if (d.done[block.id]) return st;
@@ -71,7 +79,7 @@ export default function Session() {
 
   return (
     <>
-      <PageHeader title="Sessão diária" subtitle={`Aula base: ${lesson.title}`} />
+      <PageHeader title="Sessão diária" subtitle={`Aula base: ${lesson.title}`} icon={Timer} />
       <div className="space-y-4">
         <Card>
           <p className="mb-2 text-sm text-muted">{minutes} / {goal} min concluídos · tempo cronometrado {mmss(spentSeconds(day))}</p>
@@ -81,18 +89,28 @@ export default function Session() {
               {day.mode === 'full' ? 'Hoje tenho pouco tempo (20 min)' : 'Voltar à sessão de 60 min'}
             </button>
           )}
-          <ol className="mt-4 flex flex-wrap gap-2">
+          <ol className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-5">
             {blocks.map((b, i) => (
               <li key={b.id}>
-                <button className={b.id === block.id ? 'btn-primary' : 'btn'} aria-current={b.id === block.id ? 'step' : undefined} onClick={() => setCurrent(b.id)}>
-                  {day.done[b.id] ? '✓' : i + 1} {b.title} · {b.minutes} min
+                <button
+                  className="lift flex h-full w-full cursor-pointer flex-col gap-1 rounded-2xl border-2 p-3 text-left"
+                  style={{ borderColor: b.id === block.id ? TONES[LOOK[b.id][1]] : 'var(--line)', background: b.id === block.id ? `color-mix(in srgb, ${TONES[LOOK[b.id][1]]} 16%, transparent)` : undefined }}
+                  aria-current={b.id === block.id ? 'step' : undefined}
+                  onClick={() => { play('tap'); setCurrent(b.id); }}
+                >
+                  <span className="flex items-center justify-between" style={{ color: TONES[LOOK[b.id][1]] }}>
+                    {(() => { const I = LOOK[b.id][0]; return <I aria-hidden="true" className="size-5" />; })()}
+                    <span className="text-xs font-bold">{day.done[b.id] ? '✓ feito' : i + 1}</span>
+                  </span>
+                  <span className="text-sm leading-tight font-semibold">{b.title}</span>
+                  <span className="text-xs text-muted">{b.minutes} min</span>
                 </button>
               </li>
             ))}
           </ol>
         </Card>
         {minutes >= goal && (
-          <Card title="Sessão concluída">
+          <Card title="Sessão concluída" icon={PartyPopper} tone="green">
             <p className="mb-3">Você praticou os {blocks.length} blocos de hoje. {day.mode === 'short' && 'A sessão reduzida não conta como a meta de 60 minutos.'}</p>
             <p className="mb-3 text-muted">
               {s.lessons[lesson.id] ? 'Na próxima, siga para a aula seguinte.' : 'Se ainda não concluiu a aula base, faça isso para mandar os chunks à revisão.'}
@@ -100,7 +118,7 @@ export default function Session() {
             <Link className="btn" to={`/aula/${lesson.id}`}>Abrir a aula</Link>
           </Card>
         )}
-        <Card title={block.title}>
+        <Card key={block.id} title={block.title} icon={icon} tone={tone}>
           <div className="mb-4 flex flex-wrap items-center gap-2">
             {day.running?.block === block.id ? (
               <button className="btn" onClick={() => save(stopTimer)}>Pausar cronômetro</button>

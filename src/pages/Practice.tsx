@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Headphones, Layers, Mic, PenLine, Puzzle, Repeat } from 'lucide-react';
 import { Card, PageHeader, Soon } from '../components/ui';
 import { ChunkList } from '../components/ChunkList';
 import { Listening, SelfRating } from '../components/exercises';
@@ -20,7 +21,7 @@ export function Speaking({ initial = `${LESSONS[0].id}-speaking` }: { initial?: 
   const context = sc.prompts.length > 1 ? `${sc.id}-${step}` : sc.id;
   return (
     <>
-      <PageHeader title="Speaking Lab" subtitle="Grave, ouça, escolha um ponto para melhorar e grave de novo." />
+      <PageHeader title="Speaking Lab" subtitle="Grave, ouça, escolha um ponto para melhorar e grave de novo." icon={Mic} tone="pink" />
       <Card>
         <label className="block text-sm">
           Cenário
@@ -28,7 +29,7 @@ export function Speaking({ initial = `${LESSONS[0].id}-speaking` }: { initial?: 
             {SCENARIOS.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
           </select>
         </label>
-        <p className="my-4 text-lg font-medium" lang="en">{sc.prompts[step]}</p>
+        <p className="my-4 rounded-2xl border border-pink/40 bg-pink/10 p-5 text-center text-2xl font-bold" lang="en">{sc.prompts[step]}</p>
         {sc.prompts.length > 1 && (
           <div className="mb-4 flex items-center gap-2">
             <button className="btn" disabled={step === 0} onClick={() => setStep(step - 1)}>Anterior</button>
@@ -50,7 +51,7 @@ export function ListeningLab() {
   const it = items.find((x) => x.id === id)!;
   return (
     <>
-      <PageHeader title="Listening Lab" subtitle="Primeira escuta sem texto. Depois, transcrição e shadowing." />
+      <PageHeader title="Listening Lab" subtitle="Primeira escuta sem texto. Depois, transcrição e shadowing." icon={Headphones} tone="cyan" />
       <Card>
         <label className="mb-4 block text-sm">
           Áudio
@@ -70,7 +71,7 @@ export function Chunks() {
   const list = ALL_CHUNKS.filter((c) => (!lesson || c.lesson === lesson) && `${c.en} ${c.pt}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <>
-      <PageHeader title="Chunk Master" subtitle="Expressões prontas para usar, não palavras soltas." />
+      <PageHeader title="Chunk Master" subtitle="Expressões prontas para usar, não palavras soltas." icon={Layers} />
       <Card>
         <div className="mb-4 grid gap-3 md:grid-cols-2">
           <input className="input" type="search" aria-label="Buscar chunk" placeholder="Buscar em inglês ou português" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -88,7 +89,7 @@ export function Chunks() {
 export function Review() {
   return (
     <>
-      <PageHeader title="Revisão" subtitle="Chunks e erros voltam no mesmo dia e depois de 1, 3, 7 e 14 dias." />
+      <PageHeader title="Revisão" subtitle="Chunks e erros voltam no mesmo dia e depois de 1, 3, 7 e 14 dias." icon={Repeat} tone="green" />
       <Card><ReviewQueue /></Card>
     </>
   );
@@ -97,7 +98,7 @@ export function Review() {
 export function Writing() {
   return (
     <>
-      <PageHeader title="Writing Lab" />
+      <PageHeader title="Writing Lab" icon={PenLine} tone="amber" />
       <Card><p>Mensagens, atualizações, e-mails e descrição de bug. <Soon /></p><p className="mt-2 text-muted">Enquanto isso, há uma produção escrita no diagnóstico e na avaliação semanal.</p></Card>
     </>
   );
@@ -106,7 +107,7 @@ export function Writing() {
 export function Projects() {
   return (
     <>
-      <PageHeader title="Projetos" subtitle="Três entregas avaliativas do ciclo." />
+      <PageHeader title="Projetos" subtitle="Três entregas avaliativas do ciclo." icon={Puzzle} />
       <div className="space-y-4">
         {PROJECTS.map((p) => (
           <Card key={p.when} title={p.title}>

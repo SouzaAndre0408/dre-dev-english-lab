@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { Line, Question } from '../content/week1';
 import { RUBRIC } from '../content/reference';
 import { canSpeak, speak, stopSpeaking, useVoices } from '../lib/speech';
+import { Play, Square, Turtle, Volume2 } from 'lucide-react';
+import { play as sfx } from '../lib/sound';
 import { update, useStore } from '../lib/store';
 import { dayKey } from '../lib/dates';
 import { addActivity, addMistake } from '../lib/state';
@@ -11,8 +13,8 @@ export function useSpeaker() {
   const { prefs } = useStore();
   const voices = useVoices(prefs.accent);
   useEffect(() => () => void stopSpeaking(), []);
-  return (lines: { who?: string; text: string }[], onEnd?: () => void, rate = prefs.rate) =>
-    speak(lines, { ...prefs, rate, voices, onEnd });
+  return (lines: { who?: string; text: string }[], onEnd?: () => void, rate = prefs.rate, onLine?: (i: number) => void) =>
+    speak(lines, { ...prefs, rate, voices, onEnd, onLine });
 }
 
 /** escuta sem texto, perguntas, transcrição e shadowing */
@@ -23,20 +25,23 @@ export function Listening({ id, dialogue, questions }: { id: string; dialogue: L
   const [checked, setChecked] = useState(false);
   const [showText, setShowText] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [line, setLine] = useState(-1);
+  const people = [...new Set(dialogue.map((l) => l.who))];
   const right = questions.filter((q, i) => picked[i] === q.answer).length;
 
   const play = (slow = false) => {
     setPlaying(true);
-    say(dialogue, () => setPlaying(false), slow ? 0.75 : undefined);
+    say(dialogue, () => { setPlaying(false); setLine(-1); }, slow ? 0.75 : undefined, setLine);
   };
 
   return (
     <div className="space-y-4">
       {canSpeak ? (
         <div className="flex flex-wrap gap-2">
-          <button className="btn-primary" onClick={() => play()}>▶ Ouvir</button>
-          <button className="btn" onClick={() => play(true)}>Ouvir devagar</button>
-          <button className="btn" disabled={!playing} onClick={() => { stopSpeaking(); setPlaying(false); }}>Parar</button>
+          <button className="btn-primary" onClick={() => play()}><Play className="size-4" /> Ouvir</button>
+          <button className="btn" onClick={() => play(true)}><Turtle className="size-4" /> Ouvir devagar</button>
+          <button className="btn" disabled={!playing} onClick={() => { stopSpeaking(); setPlaying(false); setLine(-1); }}><Square className="size-4" /> Parar</button>
+          {playing && <span className="eq self-center" role="img" aria-label="Tocando"><i /><i /><i /><i /></span>}
           <span className="self-center text-xs text-muted">Voz sintética do navegador. Na primeira vez, ouça sem ler.</span>
         </div>
       ) : (
@@ -59,6 +64,7 @@ export function Listening({ id, dialogue, questions }: { id: string; dialogue: L
           className="btn" disabled={Object.keys(picked).length < questions.length}
           onClick={() => {
             setChecked(true);
+            sfx(right === questions.length ? 'ok' : 'no');
             update((st) => addActivity({ ...st, scores: { ...st.scores, [id]: { right, total: questions.length, date: dayKey() } } }, `Listening: ${right}/${questions.length}`));
           }}
         >
@@ -71,12 +77,18 @@ export function Listening({ id, dialogue, questions }: { id: string; dialogue: L
         <div className="rounded-lg border border-line p-3">
           <p className="mb-2 text-sm text-muted">Shadowing: ouça uma linha e repita em voz alta, imitando o ritmo.</p>
           <ul className="space-y-2" lang="en">
-            {dialogue.map((l, i) => (
-              <li key={i} className="flex items-start gap-2">
-                <button className="btn shrink-0" aria-label={`Ouvir linha ${i + 1}`} disabled={!canSpeak} onClick={() => say([l])}>▶</button>
-                <span><strong>{l.who}:</strong> {l.text}</span>
-              </li>
-            ))}
+            {dialogue.map((l, i) => {
+              const second = people.indexOf(l.who) % 2 === 1;
+              return (
+                <li key={i} className={`flex items-end gap-2 ${second ? 'flex-row-reverse' : ''}`}>
+                  <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-full font-bold text-white ${second ? 'bg-linear-to-br from-pink to-g1' : 'bg-linear-to-br from-g1 to-accent'}`}>{l.who[0]}</span>
+                  <span className={`max-w-[80%] rounded-2xl border p-3 transition-colors ${line === i ? 'border-accent bg-accent/15' : 'border-line bg-bg/60'}`}>
+                    <strong className="block text-xs text-muted">{l.who}</strong>{l.text}
+                  </span>
+                  <button className="btn shrink-0 px-2!" aria-label={`Ouvir linha ${i + 1}`} disabled={!canSpeak} onClick={() => say([l])}><Volume2 className="size-4" /></button>
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}
@@ -95,6 +107,7 @@ export function Practice({ prompt, accept, explain }: { prompt: string; accept: 
         if (!value.trim()) return;
         const ok = matches(value, accept);
         setResult(ok);
+        sfx(ok ? 'ok' : 'no');
         if (!ok) update((st) => addMistake(st, { original: value.trim(), fixed: accept[0], note: `${prompt} — ${explain}`, category: 'Exercício' }));
       }}
     >

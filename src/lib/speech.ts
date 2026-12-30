@@ -18,7 +18,7 @@ export function useVoices(accent: string) {
 /** fala as linhas em sequência; cada pessoa recebe uma voz diferente quando houver */
 export function speak(
   lines: { who?: string; text: string }[],
-  opts: { accent: string; voice: string; rate: number; voices: SpeechSynthesisVoice[]; onEnd?: () => void },
+  opts: { accent: string; voice: string; rate: number; voices: SpeechSynthesisVoice[]; onEnd?: () => void; onLine?: (i: number) => void },
 ) {
   if (!canSpeak) return opts.onEnd?.();
   speechSynthesis.cancel();
@@ -32,6 +32,7 @@ export function speak(
     if (voice) u.voice = voice;
     u.lang = voice?.lang ?? opts.accent;
     u.rate = opts.rate;
+    u.onstart = () => opts.onLine?.(i);
     if (i === lines.length - 1) u.onend = u.onerror = () => opts.onEnd?.();
     speechSynthesis.speak(u);
   });

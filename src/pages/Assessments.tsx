@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { ClipboardCheck, MessagesSquare, Trophy } from 'lucide-react';
 import { Card, PageHeader } from '../components/ui';
+import { play } from '../lib/sound';
 import { Listening, SelfRating } from '../components/exercises';
 import { Recorder } from '../components/Recorder';
 import { GRAMMAR, LISTENING, READING, SPEAKING_PROMPTS, WRITING } from '../content/diagnostic';
@@ -9,8 +11,10 @@ import { addActivity, addMistake, completeLesson } from '../lib/state';
 import { update, useStore } from '../lib/store';
 import { matches } from '../lib/text';
 
-const saveScore = (id: string, right: number, total: number, label: string) =>
+const saveScore = (id: string, right: number, total: number, label: string) => {
+  play(right >= total * 0.7 ? 'ok' : 'no');
   update((st) => addActivity({ ...st, scores: { ...st.scores, [id]: { right, total, date: dayKey() } } }, `${label}: ${right}/${total}`));
+};
 
 function Fill({ id, label, items }: { id: string; label: string; items: [string, string[]][] }) {
   const s = useStore();
@@ -67,7 +71,7 @@ function WritingTask({ id, prompt, checklist }: { id: string; prompt: string; ch
 export function Diagnostic() {
   return (
     <div className="space-y-4">
-      <PageHeader title="Diagnóstico inicial" subtitle="Cada habilidade é registrada separada. Não define nível CEFR e pode ser feito em partes." />
+      <PageHeader title="Diagnóstico inicial" subtitle="Cada habilidade é registrada separada. Não define nível CEFR e pode ser feito em partes." icon={ClipboardCheck} />
       <Card title="Speaking">
         <p className="mb-3 text-sm text-muted">Grave até 2 minutos em cada. Guarde as gravações para comparar na semana 12.</p>
         {SPEAKING_PROMPTS.map((p, i) => (
@@ -116,7 +120,7 @@ export function Roleplay() {
   const s = useStore();
   return (
     <div className="space-y-4">
-      <PageHeader title="Roleplay e revisão" subtitle="Semana 1, dia 5. Cenário: primeiro dia em um time internacional." />
+      <PageHeader title="Roleplay e revisão" subtitle="Semana 1, dia 5. Cenário: primeiro dia em um time internacional." icon={MessagesSquare} tone="pink" />
       {ROLEPLAY.map((q, i) => (
         <Card key={q} title={`Pergunta ${i + 1}`}>
           <p className="mb-3" lang="en">{q}</p>
@@ -151,7 +155,7 @@ export function Assessment() {
   const l = LESSONS[2];
   return (
     <div className="space-y-4">
-      <PageHeader title="Avaliação semanal" subtitle="Semana 1, dia 6." />
+      <PageHeader title="Avaliação semanal" subtitle="Semana 1, dia 6." icon={Trophy} tone="amber" />
       <Card title="Speaking">
         <p className="mb-3">Apresente-se em 1 a 2 minutos, sem ler.</p>
         <Recorder context="aval-s1-speaking" />

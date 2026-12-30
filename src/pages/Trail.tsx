@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom';
-import { Card, PageHeader, Progress, Soon } from '../components/ui';
+import { Map as MapIcon, Rocket, MessagesSquare, Sprout, Boxes } from 'lucide-react';
+import { Card, PageHeader, Progress, Soon, type Tone } from '../components/ui';
 import { dayTitle, MODULES, PHASES, WEEKS } from '../content/curriculum';
 import { useStore } from '../lib/store';
+
+const LOOK = [[Sprout, 'green'], [MessagesSquare, 'cyan'], [Rocket, 'pink']] as const;
 
 export default function Trail() {
   const s = useStore();
@@ -10,10 +13,10 @@ export default function Trail() {
 
   return (
     <>
-      <PageHeader title="Trilha" subtitle="12 semanas, 72 dias. Por enquanto a Semana 1 está publicada." />
-      <div className="space-y-4">
+      <PageHeader title="Minha trilha" subtitle="12 semanas, 72 dias. Por enquanto a Semana 1 está publicada." icon={MapIcon} />
+      <div className="stagger space-y-4">
         {PHASES.map((p) => (
-          <Card key={p.n} title={`Fase ${p.n} — ${p.title}`}>
+          <Card key={p.n} title={`Fase ${p.n} — ${p.title}`} icon={LOOK[p.n - 1][0]} tone={LOOK[p.n - 1][1] as Tone}>
             <p className="mb-3 text-muted">{p.goal}</p>
             {WEEKS.filter((w) => w.phase === p.n).map((w) => {
               const completed = [1, 2, 3, 4, 5, 6].filter((d) => done(w.n, d)).length;
@@ -42,7 +45,7 @@ export default function Trail() {
             })}
           </Card>
         ))}
-        <Card title="Os 21 módulos">
+        <Card title="Os 21 módulos" icon={Boxes}>
           <div className="table-wrap">
             <table>
               <thead><tr><th>Módulo</th><th>Tema</th><th>Aulas</th></tr></thead>

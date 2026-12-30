@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { Mic, Square, Trash2 } from 'lucide-react';
+import { Wave } from './Wave';
 import { db, type Recording, update, useStore } from '../lib/store';
 import { dayKey, brDate } from '../lib/dates';
 import { addActivity } from '../lib/state';
@@ -14,7 +16,7 @@ function Player({ rec, onDelete }: { rec: Recording; onDelete: () => void }) {
     <li className="flex flex-wrap items-center gap-2">
       <audio controls src={url || undefined} className="max-w-full" aria-label={`Gravação de ${brDate(rec.date)}`} />
       <span className="text-xs text-muted">{brDate(rec.date)} · {rec.seconds}s</span>
-      <button className="btn" onClick={onDelete}>Excluir</button>
+      <button className="btn" onClick={onDelete}><Trash2 className="size-4" /> Excluir</button>
     </li>
   );
 }
@@ -26,6 +28,7 @@ export function Recorder({ context }: { context: string }) {
   const [status, setStatus] = useState<'idle' | 'asking' | 'recording'>('idle');
   const [error, setError] = useState('');
   const media = useRef<MediaRecorder | null>(null);
+  const [live, setLive] = useState<MediaStream | null>(null);
   const supported = typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
   const refresh = () =>
@@ -55,6 +58,7 @@ export function Recorder({ context }: { context: string }) {
       rec.ondataavailable = (e) => parts.push(e.data);
       rec.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
+        if (alive.current) setLive(null);
         const seconds = Math.round((Date.now() - began) / 1000);
         try {
           await db.recordings.add({ context, date: dayKey(), seconds, blob: new Blob(parts, { type: rec.mimeType }) });
@@ -70,6 +74,7 @@ export function Recorder({ context }: { context: string }) {
       };
       rec.start();
       media.current = rec;
+      setLive(stream);
       setStatus('recording');
     } catch {
       setStatus('idle');
@@ -81,14 +86,15 @@ export function Recorder({ context }: { context: string }) {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
         {status === 'recording' ? (
-          <button className="btn-primary" onClick={() => media.current?.stop()}>■ Parar gravação</button>
+          <button className="btn-primary" onClick={() => media.current?.stop()}><Square className="size-4" /> Parar gravação</button>
         ) : (
-          <button className="btn-primary" onClick={start} disabled={!supported || status === 'asking'}>● Gravar resposta</button>
+          <button className="btn-primary" onClick={start} disabled={!supported || status === 'asking'}><Mic className="size-4" /> Gravar resposta</button>
         )}
         <span className="text-sm text-muted" role="status">
           {status === 'recording' ? 'Microfone ativo: gravando' : status === 'asking' ? 'Aguardando permissão do microfone…' : !supported ? 'Este navegador não grava áudio.' : 'A gravação fica só neste navegador.'}
         </span>
       </div>
+      {live && <Wave stream={live} />}
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
       {list.length > 0 && (
         <ul className="space-y-2">

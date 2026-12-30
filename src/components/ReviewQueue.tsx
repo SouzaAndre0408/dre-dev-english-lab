@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { motion } from 'motion/react';
+import { play } from '../lib/sound';
 import { ALL_CHUNKS } from '../content/week1';
 import { grade, isDue, type Grade } from '../lib/review';
 import { addActivity, type State } from '../lib/state';
@@ -40,6 +42,7 @@ export function ReviewQueue() {
     );
 
   const answer = (g: Grade) => {
+    play(g === 'wrong' ? 'no' : 'ok');
     update((st) => addActivity({ ...st, cards: { ...st.cards, [item.id]: grade(st.cards[item.id], g) } }, 'Revisão feita'));
     setSeen([...seen, item.id]);
     setShown(false);
@@ -49,17 +52,17 @@ export function ReviewQueue() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted">{queue.length} restante(s)</p>
-      <p className="text-xl font-semibold">{item.ask}</p>
+      <motion.p key={item.id} initial={{ rotateX: -90, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} className="rounded-2xl border border-g1/40 bg-g1/10 p-6 text-center text-2xl font-bold">{item.ask}</motion.p>
       <p className="text-sm text-muted">{item.hint}</p>
       <input className="input" aria-label="Sua resposta (opcional)" placeholder="Sua resposta (opcional)" value={typed} onChange={(e) => setTyped(e.target.value)} />
       {!shown ? (
         <button className="btn-primary" onClick={() => setShown(true)}>Mostrar resposta</button>
       ) : (
         <div className="space-y-3">
-          <div lang="en">
-            <p className="text-lg font-semibold text-primary">{item.answer}</p>
+          <motion.div lang="en" initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="rounded-2xl border border-success/40 bg-success/10 p-4 text-center">
+            <p className="text-xl font-bold text-success">{item.answer}</p>
             <p className="text-sm text-muted">{item.extra}</p>
-          </div>
+          </motion.div>
           <div className="flex flex-wrap gap-2">
             <button className="btn" disabled={!canSpeak} onClick={() => say([{ text: item.answer.replace(/\.\.\./g, ' ') }])}>▶ Ouvir</button>
             <button className="btn-primary" onClick={() => answer('good')}>Acertei</button>

@@ -1,5 +1,9 @@
 import { useRef, useState } from 'react';
-import { Card, PageHeader } from '../components/ui';
+import { Bug, ChartColumn, Check, Database, Lock, Medal, Palette, Settings as Gear } from 'lucide-react';
+import { Card, PageHeader, Progress } from '../components/ui';
+import { ACHIEVEMENTS, levelOf, XP, XP_PER_LEVEL, xpOf } from '../lib/game';
+import { THEMES } from '../lib/themes';
+import { play } from '../lib/sound';
 import { COMMON_ERRORS, RUBRIC } from '../content/reference';
 import { brDate, dayKey } from '../lib/dates';
 import { addMistake, doneMinutes, normalize, spentSeconds } from '../lib/state';
@@ -13,7 +17,7 @@ export function Mistakes() {
   const [form, setForm] = useState(blank);
   return (
     <>
-      <PageHeader title="Meus erros" subtitle="O que você errar nos exercícios entra aqui e volta na revisão." />
+      <PageHeader title="Meus erros" subtitle="O que você errar nos exercícios entra aqui e volta na revisão." icon={Bug} tone="pink" />
       <div className="space-y-4">
         <Card title="Registrar um erro">
           <form
@@ -74,10 +78,10 @@ export function ProgressPage() {
   ];
   return (
     <>
-      <PageHeader title="Progresso" subtitle="Atividade realizada não é o mesmo que proficiência." />
+      <PageHeader title="Progresso" subtitle="Atividade realizada não é o mesmo que proficiência." icon={ChartColumn} tone="cyan" />
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {stats.map(([label, n]) => <Card key={label}><p className="text-2xl font-bold">{n}</p><p className="text-sm text-muted">{label}</p></Card>)}
+          {stats.map(([label, n]) => <Card key={label}><p className="text-gradient text-3xl font-extrabold">{n}</p><p className="text-sm text-muted">{label}</p></Card>)}
         </div>
         <Card title="Atividade por dia">
           {days.length ? (
@@ -134,16 +138,24 @@ export function Settings() {
 
   return (
     <>
-      <PageHeader title="Configurações" />
+      <PageHeader title="Configurações" icon={Gear} />
       <div className="space-y-4">
-        <Card title="Preferências">
+        <Card title="Tema" icon={Palette} tone="pink">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {[{ id: 'system' as const, name: 'Do sistema', desc: 'Segue o seu computador', swatch: ['#090617', '#f4f8ff', '#8b5cf6'] }, ...THEMES].map((t) => (
+              <button key={t.id} aria-pressed={s.prefs.theme === t.id} onClick={() => { play('tap'); set({ theme: t.id }); }} className={`lift cursor-pointer rounded-2xl border-2 p-3 text-left ${s.prefs.theme === t.id ? 'border-g1 bg-g1/15' : 'border-line'}`}>
+                <span className="mb-2 flex h-9 overflow-hidden rounded-lg" aria-hidden="true">{t.swatch.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}</span>
+                <strong className="flex items-center gap-1 text-sm">{t.name}{s.prefs.theme === t.id && <Check className="size-4 text-success" />}</strong>
+                <span className="text-xs text-muted">{t.desc}</span>
+              </button>
+            ))}
+          </div>
+        </Card>
+        <Card title="Preferências" icon={Gear}>
           <div className="grid gap-3 md:grid-cols-2">
             <label className="block text-sm">Como posso te chamar?<input className="input mt-1" value={s.prefs.name} onChange={(e) => set({ name: e.target.value })} /></label>
-            <label className="block text-sm">Tema
-              <select className="input mt-1" value={s.prefs.theme} onChange={(e) => set({ theme: e.target.value as typeof s.prefs.theme })}>
-                <option value="system">Do sistema</option><option value="light">Claro</option><option value="dark">Escuro</option>
-              </select>
-            </label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={s.prefs.sound} onChange={(e) => set({ sound: e.target.checked })} /> Sons de acerto, erro e conquista</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={s.prefs.motion} onChange={(e) => set({ motion: e.target.checked })} /> Animações sempre ligadas, mesmo com os efeitos do Windows desligados</label>
             <label className="block text-sm">Variedade do inglês
               <select className="input mt-1" value={s.prefs.accent} onChange={(e) => set({ accent: e.target.value as typeof s.prefs.accent, voice: '' })}>
                 <option value="en-US">Americano</option><option value="en-GB">Britânico</option>
@@ -158,7 +170,7 @@ export function Settings() {
             <label className="block text-sm">Velocidade da voz: {s.prefs.rate}x<input type="range" className="mt-2 block w-full" min={0.7} max={1.2} step={0.05} value={s.prefs.rate} onChange={(e) => set({ rate: Number(e.target.value) })} /></label>
           </div>
         </Card>
-        <Card title="Seus dados">
+        <Card title="Seus dados" icon={Database} tone="cyan">
           <p className="mb-3 text-sm text-muted">Tudo fica neste navegador. Nada é enviado pelo app.</p>
           <div className="flex flex-wrap gap-2">
             <button className="btn" onClick={exportBackup}>Exportar backup</button>
@@ -168,6 +180,39 @@ export function Settings() {
           </div>
           {message && <p className="mt-3 text-sm" role="status">{message}</p>}
         </Card>
+      </div>
+    </>
+  );
+}
+
+export function Achievements() {
+  const s = useStore();
+  const xp = xpOf(s);
+  const { level, into } = levelOf(xp);
+  return (
+    <>
+      <PageHeader title="Conquistas" subtitle="XP e medalhas mostram o que você praticou. Não medem fluência." icon={Medal} tone="amber" />
+      <div className="space-y-4">
+        <Card>
+          <p className="mb-2 flex justify-between font-bold"><span>Nível {level}</span><span className="text-warning">{xp} XP</span></p>
+          <Progress value={into} max={XP_PER_LEVEL} label="XP para o próximo nível" />
+          <p className="mt-2 text-sm text-muted">Aula: {XP.lesson} XP · bloco da sessão: {XP.block} · item dominado: {XP.mastered} · autoavaliação: {XP.rating}</p>
+        </Card>
+        <ul className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {ACHIEVEMENTS.map((a) => {
+            const got = a.done(s);
+            return (
+              <li key={a.id} className={`card lift text-center ${got ? 'border-warning/60!' : ''}`}>
+                <span aria-hidden="true" className={`mx-auto mb-2 grid size-16 place-items-center rounded-full text-3xl ${got ? 'bg-linear-to-br from-g1 to-accent shadow-lg shadow-g1/40' : 'bg-line/60 grayscale'}`}>{a.icon}</span>
+                <strong className="block">{a.title}</strong>
+                <span className="block text-xs text-muted">{a.desc}</span>
+                <span className={`mt-2 inline-flex items-center gap-1 text-xs font-bold ${got ? 'text-success' : 'text-muted'}`}>
+                  {got ? <><Check className="size-3" /> Desbloqueada</> : <><Lock className="size-3" /> Bloqueada</>}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </>
   );

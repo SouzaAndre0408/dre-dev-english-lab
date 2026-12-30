@@ -1,5 +1,6 @@
 import { newCard, type Card } from './review';
 import { dayKey } from './dates';
+import { THEMES, type ThemeId } from './themes';
 
 export type BlockId = 'chunks' | 'listening' | 'speaking' | 'grammar' | 'review';
 
@@ -31,7 +32,7 @@ export type Mistake = { id: string; original: string; fixed: string; note: strin
 
 export type State = {
   version: 1;
-  prefs: { theme: 'system' | 'light' | 'dark'; name: string; accent: 'en-US' | 'en-GB'; voice: string; rate: number };
+  prefs: { theme: ThemeId; sound: boolean; motion: boolean; name: string; accent: 'en-US' | 'en-GB'; voice: string; rate: number };
   lessons: Record<string, string>; // id -> data de conclusão
   sessions: Record<string, DaySession>; // yyyy-mm-dd
   cards: Record<string, Card>; // chunk ou erro
@@ -45,7 +46,7 @@ export type State = {
 
 export const emptyState = (): State => ({
   version: 1,
-  prefs: { theme: 'system', name: '', accent: 'en-US', voice: '', rate: 1 },
+  prefs: { theme: 'system', sound: true, motion: false, name: '', accent: 'en-US', voice: '', rate: 1 },
   lessons: {}, sessions: {}, cards: {}, sentences: {}, mistakes: [], answers: {}, scores: {}, ratings: [], activity: [],
 });
 
@@ -64,7 +65,11 @@ export function normalize(raw: unknown): State {
   const base = emptyState();
   if (!isObj(raw)) return base;
   const p = isObj(raw.prefs) ? raw.prefs : {};
-  if (p.theme === 'light' || p.theme === 'dark' || p.theme === 'system') base.prefs.theme = p.theme;
+  // 'light' e 'dark' vêm da primeira versão do app
+  const theme = p.theme === 'light' ? 'claro' : p.theme === 'dark' ? 'nova' : p.theme;
+  if (theme === 'system' || THEMES.some((t) => t.id === theme)) base.prefs.theme = theme as ThemeId;
+  if (typeof p.sound === 'boolean') base.prefs.sound = p.sound;
+  if (typeof p.motion === 'boolean') base.prefs.motion = p.motion;
   if (p.accent === 'en-US' || p.accent === 'en-GB') base.prefs.accent = p.accent;
   if (typeof p.name === 'string') base.prefs.name = p.name;
   if (typeof p.voice === 'string') base.prefs.voice = p.voice;

@@ -1,29 +1,44 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation, Link } from 'react-router-dom';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { Menu, Moon, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import { update, useReady, useStorageError, useStore } from './lib/store';
+import { resolveTheme } from './lib/themes';
+import { play, setSoundEnabled } from './lib/sound';
+import { setMotionForced, systemReducesMotion } from './lib/motion';
+import { NAV, SidebarContent } from './components/Sidebar';
+import { Celebrations } from './components/Celebrations';
+import { IconBadge, Ring } from './components/ui';
+import { blocksOf, doneMinutes } from './lib/state';
+import { dayKey } from './lib/dates';
 import Dashboard from './pages/Dashboard';
 import Trail from './pages/Trail';
 import LessonPage from './pages/Lesson';
 import Session from './pages/Session';
 import { Chunks, ListeningLab, Projects, Review, Speaking, Writing } from './pages/Practice';
 import { Assessment, Diagnostic, Roleplay } from './pages/Assessments';
-import { Mistakes, ProgressPage, Settings } from './pages/Records';
+import { Achievements, Mistakes, ProgressPage, Settings } from './pages/Records';
 
-const NAV: [string, string][] = [
-  ['/', 'Dashboard'], ['/trilha', 'Trilha'], ['/sessao', 'Sessão diária'], ['/speaking', 'Speaking Lab'],
-  ['/listening', 'Listening Lab'], ['/writing', 'Writing Lab'], ['/chunks', 'Chunk Master'], ['/revisao', 'Revisão'],
-  ['/erros', 'Meus erros'], ['/diagnostico', 'Diagnóstico'], ['/projetos', 'Projetos'], ['/progresso', 'Progresso'],
-  ['/configuracoes', 'Configurações'],
-];
+/** em que item do menu a tela atual se encaixa */
+function whereAmI(path: string) {
+  const at = path.startsWith('/aula') || path === '/roleplay' || path === '/avaliacao' ? '/trilha' : path;
+  for (const [group, items] of NAV) {
+    const item = items.find(([to]) => to === at);
+    if (item) return { group, label: item[1], icon: item[2] };
+  }
+  return { group: 'Início', label: 'English Lab', icon: NAV[0][1][0][2] };
+}
 
 export default function App() {
   const ready = useReady();
   const error = useStorageError();
-  const { prefs } = useStore();
+  const s = useStore();
   const { pathname } = useLocation();
   const [menu, setMenu] = useState(false);
   const [systemDark, setSystemDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches);
-  const dark = prefs.theme === 'dark' || (prefs.theme === 'system' && systemDark);
+  const theme = resolveTheme(s.prefs.theme, systemDark);
+  setSoundEnabled(s.prefs.sound);
+  setMotionForced(s.prefs.motion);
 
   useEffect(() => {
     const m = matchMedia('(prefers-color-scheme: dark)');
@@ -31,61 +46,105 @@ export default function App() {
     m.addEventListener('change', on);
     return () => m.removeEventListener('change', on);
   }, []);
-  useEffect(() => void (document.documentElement.dataset.theme = dark ? 'dark' : 'light'), [dark]);
+  useEffect(() => void (document.documentElement.dataset.theme = theme.id), [theme.id]);
+  useEffect(() => void (document.documentElement.dataset.motion = s.prefs.motion ? 'on' : 'system'), [s.prefs.motion]);
   useEffect(() => { setMenu(false); window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false);
+    addEventListener('keydown', esc);
+    return () => removeEventListener('keydown', esc);
+  }, []);
 
   if (!ready) return <p className="p-8">Carregando seu progresso…</p>;
 
+  const here = whereAmI(pathname);
+  const today = s.sessions[dayKey()];
+  const goal = blocksOf(today?.mode ?? 'full').reduce((n, b) => n + b.minutes, 0);
+  const minutes = doneMinutes(today);
+  const setPrefs = (p: Partial<typeof s.prefs>) => update((st) => ({ ...st, prefs: { ...st.prefs, ...p } }));
+
   return (
-    <div className="lg:flex">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-surface focus:p-2" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>
-        Pular para o conteúdo
-      </a>
-      <header className="flex items-center justify-between border-b border-line bg-surface px-4 py-3 lg:hidden">
-        <strong>English Lab</strong>
-        <button className="btn" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}>☰ Menu</button>
-      </header>
-      <nav id="menu" aria-label="Navegação principal" className={`${menu ? 'block' : 'hidden'} border-b border-line bg-surface p-3 lg:sticky lg:top-0 lg:block lg:h-screen lg:w-60 lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-b-0`}>
-        <p className="mb-4 hidden px-3 text-lg font-bold lg:block">English Lab<span className="block text-xs font-normal text-muted">DRE.dev</span></p>
-        <ul>
-          {NAV.map(([to, label]) => (
-            <li key={to}>
-              <NavLink to={to} end={to === '/'} className={({ isActive }) => `block rounded-lg px-3 py-1.5 text-sm ${isActive ? 'bg-primary font-semibold text-on-primary' : 'hover:bg-bg'}`}>
-                {label}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="min-w-0 flex-1">
-        <div className="mx-auto flex max-w-5xl justify-end px-4 pt-3">
-          <button className="btn" onClick={() => update((s) => ({ ...s, prefs: { ...s.prefs, theme: dark ? 'light' : 'dark' } }))}>
-            {dark ? '☀ Tema claro' : '☾ Tema escuro'}
-          </button>
+    <MotionConfig reducedMotion={s.prefs.motion ? 'never' : 'user'}>
+      <div className="lg:flex">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-surface focus:p-2" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>
+          Pular para o conteúdo
+        </a>
+
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-line bg-side p-3 shadow-[14px_0_40px_-30px_rgb(0_0_0/0.8)] lg:block">
+          <SidebarContent />
+        </aside>
+
+        {/* telas estreitas: o mesmo menu, em gaveta */}
+        <AnimatePresence>
+          {menu && (
+            <div className="fixed inset-0 z-40 lg:hidden">
+              <motion.button aria-label="Fechar menu" className="absolute inset-0 bg-black/60" onClick={() => setMenu(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+              <motion.aside id="menu" className="relative h-full w-72 max-w-[85vw] overflow-y-auto border-r border-line bg-side p-3" initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'spring', stiffness: 360, damping: 36 }}>
+                <button className="btn absolute top-3 right-3 px-2!" aria-label="Fechar menu" onClick={() => setMenu(false)}><X className="size-4" /></button>
+                <SidebarContent />
+              </motion.aside>
+            </div>
+          )}
+        </AnimatePresence>
+
+        <div className="min-w-0 flex-1">
+          <header className="sticky top-0 z-30 px-3 pt-3 md:px-6">
+            <div className="mx-auto flex max-w-5xl items-center gap-3 rounded-3xl border border-line bg-surface/80 px-3 py-2.5 shadow-xl shadow-black/20 backdrop-blur-xl">
+              <button className="btn px-2! lg:hidden" aria-label="Abrir menu" aria-expanded={menu} aria-controls="menu" onClick={() => { play('tap'); setMenu(true); }}><Menu className="size-5" /></button>
+              <span className="max-sm:hidden"><IconBadge icon={here.icon} /></span>
+              <span className="min-w-0 leading-tight">
+                <small className="block text-[0.68rem] font-bold tracking-[0.14em] text-muted uppercase">{here.group}</small>
+                <strong className="block truncate">{here.label}</strong>
+              </span>
+              <span className="ml-auto flex items-center gap-2">
+                <button className="btn px-2.5!" aria-pressed={s.prefs.sound} aria-label="Sons" title={s.prefs.sound ? 'Som ligado' : 'Som desligado'} onClick={() => { setSoundEnabled(!s.prefs.sound); setPrefs({ sound: !s.prefs.sound }); play('ok'); }}>
+                  {s.prefs.sound ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+                </button>
+                <button className="btn px-2.5!" aria-label={theme.dark ? 'Usar tema claro' : 'Usar tema escuro'} onClick={() => { play('tap'); setPrefs({ theme: theme.dark ? 'claro' : 'nova' }); }}>
+                  {theme.dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+                </button>
+                <Link to="/sessao" className="flex items-center gap-2" aria-label={`Sessão de hoje: ${minutes} de ${goal} minutos`}>
+                  <Ring value={minutes} max={goal} size={44} label="Sessão de hoje"><span className="text-[0.65rem] font-bold">{minutes}</span></Ring>
+                  <span className="text-xs leading-tight text-muted max-md:hidden"><strong className="block text-sm text-fg">{minutes} de {goal}</strong>min hoje</span>
+                </Link>
+              </span>
+            </div>
+          </header>
+
+          <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-3 py-5 pb-20 md:px-6">
+            {error && <p className="card mb-4 text-danger" role="alert">{error}</p>}
+            {!s.prefs.motion && systemReducesMotion() && pathname === '/' && (
+              <p className="card mb-4 flex flex-wrap items-center gap-3 p-3! text-sm">
+                Seu Windows está com os efeitos de animação desligados, por isso o app está parado.
+                <button className="btn" onClick={() => setPrefs({ motion: true })}>Ligar animações no app</button>
+              </p>
+            )}
+            <motion.div key={pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }}>
+              <Routes>
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/trilha" element={<Trail />} />
+                <Route path="/sessao" element={<Session />} />
+                <Route path="/aula/:id" element={<LessonPage />} />
+                <Route path="/roleplay" element={<Roleplay />} />
+                <Route path="/avaliacao" element={<Assessment />} />
+                <Route path="/speaking" element={<Speaking />} />
+                <Route path="/listening" element={<ListeningLab />} />
+                <Route path="/writing" element={<Writing />} />
+                <Route path="/chunks" element={<Chunks />} />
+                <Route path="/revisao" element={<Review />} />
+                <Route path="/erros" element={<Mistakes />} />
+                <Route path="/diagnostico" element={<Diagnostic />} />
+                <Route path="/projetos" element={<Projects />} />
+                <Route path="/progresso" element={<ProgressPage />} />
+                <Route path="/conquistas" element={<Achievements />} />
+                <Route path="/configuracoes" element={<Settings />} />
+                <Route path="*" element={<p>Página não encontrada.</p>} />
+              </Routes>
+            </motion.div>
+          </main>
         </div>
-        <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-4 pb-16">
-          {error && <p className="card mb-4 text-danger" role="alert">{error}</p>}
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/trilha" element={<Trail />} />
-            <Route path="/sessao" element={<Session />} />
-            <Route path="/aula/:id" element={<LessonPage />} />
-            <Route path="/roleplay" element={<Roleplay />} />
-            <Route path="/avaliacao" element={<Assessment />} />
-            <Route path="/speaking" element={<Speaking />} />
-            <Route path="/listening" element={<ListeningLab />} />
-            <Route path="/writing" element={<Writing />} />
-            <Route path="/chunks" element={<Chunks />} />
-            <Route path="/revisao" element={<Review />} />
-            <Route path="/erros" element={<Mistakes />} />
-            <Route path="/diagnostico" element={<Diagnostic />} />
-            <Route path="/projetos" element={<Projects />} />
-            <Route path="/progresso" element={<ProgressPage />} />
-            <Route path="/configuracoes" element={<Settings />} />
-            <Route path="*" element={<p>Página não encontrada.</p>} />
-          </Routes>
-        </main>
+        <Celebrations />
       </div>
-    </div>
+    </MotionConfig>
   );
 }
