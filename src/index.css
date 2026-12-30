@@ -211,3 +211,32 @@ tbody tr:hover { background: color-mix(in srgb, var(--g1) 12%, transparent); }
 
 dialog[open] { animation: pop .18s ease-out; }
 @keyframes pop { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+
+/* ---------- selects: mesma seta e mesmas cores em todo o app (--tone é a cor da caixa) ---------- */
+select.input {
+  appearance: none; cursor: pointer; padding-right: 2.75rem; color: var(--text);
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right .9rem center / 1rem;
+}
+select.input:hover, select.input:focus { border-color: var(--tone, var(--g1)); }
+select.input:disabled { cursor: not-allowed; opacity: .55; }
+select.input option { background: var(--surface); color: var(--text); }
+
+/* Chrome e Edge recentes deixam estilizar também a lista aberta */
+@supports (appearance: base-select) {
+  select.input, select.input::picker(select) { appearance: base-select; }
+  select.input { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 0; padding-right: .9rem; background-image: none; }
+  select.input::picker-icon {
+    content: ""; flex: none; width: 1rem; height: 1rem; background: var(--tone, var(--g1)); transition: rotate .2s;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  select.input:open::picker-icon { rotate: 180deg; }
+  select.input::picker(select) {
+    min-width: anchor-size(width); max-height: 18rem; overflow-y: auto; margin-block: .35rem; padding: .35rem;
+    border: 1px solid color-mix(in srgb, var(--tone, var(--g1)) 55%, var(--line)); border-radius: 1rem;
+    background: var(--surface); color: var(--text); box-shadow: 0 18px 40px -18px var(--shade);
+  }
+  select.input option { display: flex; align-items: center; gap: .5rem; min-height: 0; padding: .55rem .65rem; border-radius: .65rem; cursor: pointer; }
+  select.input option::checkmark { order: 1; margin-left: auto; color: var(--tone, var(--g1)); }
+  select.input option:hover, select.input option:focus { background: color-mix(in srgb, var(--tone, var(--g1)) 14%, var(--surface)); }
+  select.input option:checked { background: color-mix(in srgb, var(--tone, var(--g1)) 24%, var(--surface)); font-weight: 700; }
+}
