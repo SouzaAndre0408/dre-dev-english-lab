@@ -23,7 +23,7 @@ export function ChunkList({ chunks }: { chunks: Chunk[] }) {
         const card = s.cards[c.id];
         const status = !card ? 'novo' : isMastered(card) ? 'conhecido' : isDue(card) ? 'revisão pendente' : 'em aprendizagem';
         return (
-          <li key={c.id} className="lift min-w-0 space-y-2 rounded-2xl border border-line border-l-4 border-l-g1 bg-bg/50 p-4">
+          <li key={c.id} className="lift min-w-0 space-y-2 rounded-2xl border border-line border-l-4 border-l-(--c-vocab) bg-bg/50 p-4">
             <div className="flex items-start justify-between gap-2">
               <p className="text-lg font-bold" lang="en">{withSlots(c.en)}</p>
               <span className="tag shrink-0">{status}</span>

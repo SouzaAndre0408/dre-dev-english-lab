@@ -22,7 +22,7 @@ export function Speaking({ initial = `${LESSONS[0].id}-speaking` }: { initial?: 
   return (
     <>
       <PageHeader title="Speaking Lab" subtitle="Grave, ouça, escolha um ponto para melhorar e grave de novo." icon={Mic} tone="pink" />
-      <Card>
+      <Card tone="pink">
         <label className="block text-sm">
           Cenário
           <select className="input mt-1" value={id} onChange={(e) => { setId(e.target.value); setStep(0); }}>
@@ -52,7 +52,7 @@ export function ListeningLab() {
   return (
     <>
       <PageHeader title="Listening Lab" subtitle="Primeira escuta sem texto. Depois, transcrição e shadowing." icon={Headphones} tone="cyan" />
-      <Card>
+      <Card tone="cyan">
         <label className="mb-4 block text-sm">
           Áudio
           <select className="input mt-1" value={id} onChange={(e) => setId(e.target.value)}>
@@ -72,7 +72,7 @@ export function Chunks() {
   return (
     <>
       <PageHeader title="Chunk Master" subtitle="Expressões prontas para usar, não palavras soltas." icon={Layers} />
-      <Card>
+      <Card tone="violet">
         <div className="mb-4 grid gap-3 md:grid-cols-2">
           <input className="input" type="search" aria-label="Buscar chunk" placeholder="Buscar em inglês ou português" value={q} onChange={(e) => setQ(e.target.value)} />
           <select className="input" aria-label="Filtrar por aula" value={lesson} onChange={(e) => setLesson(e.target.value)}>
@@ -90,7 +90,7 @@ export function Review() {
   return (
     <>
       <PageHeader title="Revisão" subtitle="Chunks e erros voltam no mesmo dia e depois de 1, 3, 7 e 14 dias." icon={Repeat} tone="green" />
-      <Card><ReviewQueue /></Card>
+      <Card tone="green"><ReviewQueue /></Card>
     </>
   );
 }
@@ -99,7 +99,7 @@ export function Writing() {
   return (
     <>
       <PageHeader title="Writing Lab" icon={PenLine} tone="amber" />
-      <Card><p>Mensagens, atualizações, e-mails e descrição de bug. <Soon /></p><p className="mt-2 text-muted">Enquanto isso, há uma produção escrita no diagnóstico e na avaliação semanal.</p></Card>
+      <Card tone="amber"><p>Mensagens, atualizações, e-mails e descrição de bug. <Soon /></p><p className="mt-2 text-muted">Enquanto isso, há uma produção escrita no diagnóstico e na avaliação semanal.</p></Card>
     </>
   );
 }

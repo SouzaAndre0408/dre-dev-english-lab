@@ -1,14 +1,14 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { motion } from 'motion/react';
 import type { LucideIcon } from 'lucide-react';
 
-/** cor de cada habilidade: ajuda a reconhecer o tipo de atividade */
+/** identidade visual: blue geral, violet vocabulário, cyan listening, pink speaking, amber escrita e gramática, green revisão */
 export const TONES = {
-  violet: 'var(--g1)', cyan: 'var(--accent)', pink: 'var(--pink)', amber: 'var(--warning)', green: 'var(--success)',
+  blue: 'var(--c-geral)', violet: 'var(--c-vocab)', cyan: 'var(--c-listening)', pink: 'var(--c-speaking)', amber: 'var(--c-writing)', green: 'var(--c-review)',
 } as const;
 export type Tone = keyof typeof TONES;
 
-export function IconBadge({ icon: Icon, tone = 'violet', size = 'md' }: { icon: LucideIcon; tone?: Tone; size?: 'md' | 'lg' }) {
+export function IconBadge({ icon: Icon, tone = 'blue', size = 'md' }: { icon: LucideIcon; tone?: Tone; size?: 'md' | 'lg' }) {
   const color = TONES[tone];
   return (
     <span
@@ -34,10 +34,10 @@ export function PageHeader({ title, subtitle, icon, tone }: { title: string; sub
   );
 }
 
-export function Card({ title, children, className = '', icon, tone = 'violet' }: { title?: string; children: ReactNode; className?: string; icon?: LucideIcon; tone?: Tone }) {
+export function Card({ title, children, className = '', icon, tone = 'blue' }: { title?: string; children: ReactNode; className?: string; icon?: LucideIcon; tone?: Tone }) {
   return (
-    <section className={`card relative overflow-hidden ${className}`}>
-      {icon && <span aria-hidden="true" className="accent-line absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, ${TONES[tone]}, transparent)` }} />}
+    <section className={`card relative overflow-hidden ${className}`} style={{ '--tone': TONES[tone] } as CSSProperties}>
+      <span aria-hidden="true" className="accent-line absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, ${TONES[tone]}, transparent)` }} />
       {title && (
         <div className="mb-3 flex items-center gap-3">
           {icon && <IconBadge icon={icon} tone={tone} />}

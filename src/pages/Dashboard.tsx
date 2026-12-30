@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, BookOpen, ChartColumn, Check, ChevronRight, Flame, Layers, ListChecks, Map as MapIcon, Medal, Mic, Repeat, type LucideIcon } from 'lucide-react';
@@ -14,7 +15,7 @@ import { useStore } from '../lib/store';
 
 function Stat({ icon, tone, value, total, label, to }: { icon: LucideIcon; tone: Tone; value: number; total: number; label: string; to: string }) {
   return (
-    <Link to={to} onClick={() => play('tap')} className="group card lift block overflow-hidden p-4!">
+    <Link to={to} onClick={() => play('tap')} className="group card lift block overflow-hidden p-4!" style={{ '--tone': TONES[tone] } as CSSProperties}>
       <span aria-hidden="true" className="accent-line absolute inset-x-0 top-0 h-1 transition-all group-hover:h-1.5" style={{ background: `linear-gradient(90deg, ${TONES[tone]}, transparent)` }} />
       <span className="mb-3 flex items-center gap-3">
         <span className="transition-transform duration-300 group-hover:scale-115 group-hover:-rotate-8"><IconBadge icon={icon} tone={tone} /></span>
@@ -71,9 +72,9 @@ export default function Dashboard() {
       </section>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={BookOpen} tone="cyan" value={LESSONS.filter((l) => s.lessons[l.id]).length} total={LESSONS.length} label="aulas concluídas" to="/trilha" />
+        <Stat icon={BookOpen} tone="blue" value={LESSONS.filter((l) => s.lessons[l.id]).length} total={LESSONS.length} label="aulas concluídas" to="/trilha" />
         <Stat icon={Layers} tone="violet" value={learned} total={ALL_CHUNKS.length} label="chunks em estudo" to="/chunks" />
-        <Stat icon={Flame} tone="pink" value={perDay.filter(Boolean).length} total={6} label="dias nesta semana" to="/progresso" />
+        <Stat icon={Flame} tone="green" value={perDay.filter(Boolean).length} total={6} label="dias nesta semana" to="/progresso" />
         <Stat icon={Medal} tone="amber" value={ACHIEVEMENTS.filter((a) => a.done(s)).length} total={ACHIEVEMENTS.length} label="conquistas" to="/conquistas" />
       </div>
 
@@ -86,7 +87,7 @@ export default function Dashboard() {
               const now = current?.id === b.id;
               return (
                 <li key={b.id}>
-                  <Link to="/sessao" onClick={() => play('tap')} className={`group lift flex items-center gap-3 rounded-2xl border p-2.5 ${now ? 'border-g1 bg-g1/15' : 'border-line bg-bg/40'}`}>
+                  <Link to="/sessao" onClick={() => play('tap')} style={{ borderColor: `color-mix(in srgb, ${TONES[tone]} ${now ? 100 : 35}%, var(--line))`, background: `color-mix(in srgb, ${TONES[tone]} ${now ? 18 : 6}%, transparent)` }} className="group lift flex items-center gap-3 rounded-2xl border p-2.5">
                     <IconBadge icon={done ? Check : icon} tone={done ? 'green' : tone} />
                     <span className="min-w-0 leading-tight">
                       <strong className={`block text-sm ${done ? 'text-muted line-through' : ''}`}>{b.title}</strong>
@@ -118,7 +119,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <Card title="Sua semana 1" icon={MapIcon} tone="cyan">
+      <Card title="Sua semana 1" icon={MapIcon}>
         <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
           {DAY_LINK.map((to, i) => {
             const done = !!s.lessons[`s1d${i + 1}`];
@@ -137,7 +138,7 @@ export default function Dashboard() {
       </Card>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Card title="Seu ritmo" icon={ChartColumn} tone="cyan">
+        <Card title="Seu ritmo" icon={ChartColumn}>
           <div className="flex h-36 items-end gap-2" role="img" aria-label={`Minutos nos últimos 7 dias: ${perDay.join(', ')}`}>
             {perDay.map((m, i) => (
               <div key={week[i]} title={`${brDate(week[i])}: ${m} min`} className="group flex h-full flex-1 flex-col items-center justify-end gap-1">

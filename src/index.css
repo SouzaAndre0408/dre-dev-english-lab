@@ -2,14 +2,36 @@
 
 /* ---------- temas: 5 escuros, 5 claros ---------- */
 :root, :root[data-theme="nova"], :root[data-theme="oceano"], :root[data-theme="gamer"], :root[data-theme="carbono"], :root[data-theme="neon"] {
+  --bg: #090617; --surface: #17102f; --raised: #211543; --side: #100b24; --line: #372a63;
+  --text: #f8f7ff; --muted: #b9b2d3; --primary: #c4b5fd; --on-primary: #ffffff; --accent: #22d3ee;
+  --g1: #8b5cf6; --g2: #3b82f6; --g3: #22d3ee; --btn1: #7c3aed; --btn2: #2563eb;
+  --success: #34d399; --warning: #fbbf24; --danger: #f87171; --pink: #f472b6; --shade: rgb(0 0 0 / .7);
+  color-scheme: dark;
+}
+:root[data-theme="oceano"] {
+  --bg: #06111f; --surface: #102944; --raised: #173957; --side: #0a1b30; --line: #25547f;
+  --text: #f0f9ff; --muted: #b3cde6; --primary: #8adbff; --accent: #2dd4bf;
+  --g1: #0ea5e9; --g2: #2563eb; --g3: #2dd4bf; --btn1: #1d4ed8; --btn2: #0f766e;
+}
+:root[data-theme="gamer"] {
+  --bg: #0b0718; --surface: #170d2b; --raised: #24113d; --side: #130b25; --line: #4a2579;
+  --text: #faf5ff; --muted: #c6b6e2; --primary: #d6adff; --accent: #39ff88; --success: #39ff88;
+  --g1: #a855f7; --g2: #7c3aed; --g3: #39ff88; --btn1: #6d28d9; --btn2: #9333ea; --pink: #ff7abd;
+}
+:root[data-theme="carbono"] {
+  --bg: #111316; --surface: #1c2027; --raised: #292d36; --side: #181a20; --line: #414755;
+  --text: #fff7ed; --muted: #c3bbb0; --primary: #fcc75f; --on-primary: #1a1000; --accent: #fbbf24;
+  --g1: #f59e0b; --g2: #f97316; --g3: #fb7185; --btn1: #fbbf24; --btn2: #f97316; --pink: #ff96a6;
+}
+:root[data-theme="neon"] {
   /* roxo é a base, verde fluorescente é a ação, rosa aparece só no hover */
   --bg: #07060c; --surface: #100b1c; --raised: #1a1130; --side: #0b0815; --line: #34215c;
   --text: #f6f3ff; --muted: #b5abd3; --primary: #c59bff; --on-primary: #07060c; --accent: #39ff14;
   --g1: #8b2bff; --g2: #6a1fd8; --g3: #39ff14; --btn1: #39ff14; --btn2: #8dff57;
   --success: #39ff14; --warning: #ccff33; --danger: #ff6b8b; --pink: #c59bff;
 }
-[data-theme="neon"] .card { border-color: color-mix(in srgb, #8b2bff 55%, var(--line)); box-shadow: 0 0 24px -14px rgb(139 43 255 / .9), 0 18px 40px -22px var(--shade); }
-[data-theme="neon"] .card:hover { border-color: #8b2bff; box-shadow: 0 0 16px -5px rgb(139 43 255 / .8), 0 0 46px -16px rgb(57 255 20 / .45); }
+[data-theme="neon"] .card { border-color: color-mix(in srgb, var(--tone, #8b2bff) 55%, var(--line)); box-shadow: 0 0 24px -14px color-mix(in srgb, var(--tone, #8b2bff) 90%, transparent), 0 18px 40px -22px var(--shade); }
+[data-theme="neon"] .card:hover { border-color: var(--tone, #8b2bff); box-shadow: 0 0 16px -5px var(--tone, #8b2bff), 0 0 46px -16px color-mix(in srgb, var(--tone, #8b2bff) 70%, transparent); }
 [data-theme="neon"] .lift:hover { border-color: #ff4fd8; box-shadow: 0 0 12px -5px rgb(255 79 216 / .65), 0 0 40px -14px rgb(139 43 255 / .85); }
 [data-theme="neon"] .btn:not(.btn-primary) { border-color: color-mix(in srgb, #8b2bff 75%, var(--line)); }
 [data-theme="neon"] .btn:not(.btn-primary):hover { border-color: #39ff14; box-shadow: 0 0 16px -6px #39ff14; }
@@ -43,6 +65,14 @@
   --bg: #f8f1e7; --surface: #fffcf6; --raised: #f3e6d5; --side: #fffcf6; --line: #ddc59f; --text: #352519; --muted: #634c39;
   --primary: #7a4019; --accent: #8f4510; --g1: #9a5b2e; --g2: #c07836; --g3: #d6a84f; --btn1: #85491f; --btn2: #a44f18; --shade: rgb(90 55 20 / .26);
 }
+
+/* identidade: cada tipo de caixa tem sempre a mesma cor, em qualquer tema */
+:root { --c-geral: #60a5fa; --c-vocab: #a78bfa; --c-listening: #22d3ee; --c-speaking: #f472b6; --c-writing: #fbbf24; --c-review: #34d399; }
+:root[data-theme="claro"], :root[data-theme="calmo"], :root[data-theme="sakura"], :root[data-theme="ametista"], :root[data-theme="cafe"] {
+  --c-geral: #1d4ed8; --c-vocab: #6d28d9; --c-listening: #0e7490; --c-speaking: #be185d; --c-writing: #92400e; --c-review: #047857;
+}
+/* o Neon não usa ciano: mesma lógica com roxo, verde e rosa */
+:root[data-theme="neon"] { --c-geral: #c59bff; --c-vocab: #a45cff; --c-listening: #39ff14; --c-speaking: #ff6fdc; --c-writing: #ccff33; --c-review: #5dffb0; }
 
 @theme inline {
   --font-sans: "Figtree Variable", system-ui, sans-serif;
@@ -85,16 +115,16 @@ tbody tr:hover { background: color-mix(in srgb, var(--g1) 12%, transparent); }
 /* ---------- blocos ---------- */
 @utility card {
   position: relative; isolation: isolate; min-width: 0;
-  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone, var(--g1)) 42%, var(--line));
   border-radius: 1.25rem;
   padding: 1.25rem;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--raised) 75%, var(--surface)), var(--surface) 55%);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tone, var(--g1)) 11%, var(--surface)), var(--surface) 58%);
   box-shadow: 0 1px 0 rgb(255 255 255 / .06) inset, 0 2px 4px -2px var(--shade), 0 18px 40px -22px var(--shade);
   transition: box-shadow .25s, border-color .25s, transform .25s;
   /* brilho que acompanha o mouse */
   &::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s;
-    background: radial-gradient(20rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--g1) 22%, transparent), transparent 65%); }
-  &:hover { border-color: color-mix(in srgb, var(--g1) 55%, var(--line)); box-shadow: 0 1px 0 rgb(255 255 255 / .08) inset, 0 4px 10px -4px var(--shade), 0 26px 55px -24px color-mix(in srgb, var(--g1) 55%, var(--shade)); }
+    background: radial-gradient(20rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--tone, var(--g1)) 22%, transparent), transparent 65%); }
+  &:hover { border-color: var(--tone, var(--g1)); box-shadow: 0 1px 0 rgb(255 255 255 / .08) inset, 0 4px 10px -4px var(--shade), 0 26px 55px -24px color-mix(in srgb, var(--tone, var(--g1)) 60%, var(--shade)); }
   &:hover::after { opacity: 1; }
 }
 @utility lift {
@@ -174,7 +204,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--g1) 12%, transparent); }
 /* títulos, barras, linhas dos cartões e botão principal com a cor fluindo */
 [data-theme="neon"] .text-gradient { background-image: linear-gradient(90deg, #c59bff, #39ff14 25%, #c59bff 50%, #39ff14 75%, #c59bff); background-size: 200% 100%; animation: neon-flow 8s linear infinite; }
 [data-theme="neon"] .progress-fill { background: linear-gradient(90deg, #8b2bff, #39ff14 25%, #8b2bff 50%, #39ff14 75%, #8b2bff) !important; background-size: 200% 100% !important; animation: neon-flow 4s linear infinite; }
-[data-theme="neon"] .accent-line { background: linear-gradient(90deg, #8b2bff, #39ff14 25%, #8b2bff 50%, #39ff14 75%, #8b2bff) !important; background-size: 200% 100% !important; animation: neon-flow 6s linear infinite; }
+[data-theme="neon"] .accent-line { background: linear-gradient(90deg, var(--tone), #fff 25%, var(--tone) 50%, #fff 75%, var(--tone)) !important; background-size: 200% 100% !important; animation: neon-flow 6s linear infinite; }
 [data-theme="neon"] .btn-primary, [data-theme="neon"] .btn-primary:hover { background: linear-gradient(90deg, #39ff14, #c6ff6b 25%, #39ff14 50%, #c6ff6b 75%, #39ff14); background-size: 200% 100%; animation: neon-flow 3.5s linear infinite; }
 /* brilho que respira no anel, no logo e no item ativo do menu */
 [data-theme="neon"] .ring-glow, [data-theme="neon"] .brand-mark, [data-theme="neon"] nav a[aria-current="page"] svg { animation: neon-breathe 3.6s ease-in-out infinite; }

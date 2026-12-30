@@ -17,9 +17,9 @@ export function Mistakes() {
   const [form, setForm] = useState(blank);
   return (
     <>
-      <PageHeader title="Meus erros" subtitle="O que você errar nos exercícios entra aqui e volta na revisão." icon={Bug} tone="pink" />
+      <PageHeader title="Meus erros" subtitle="O que você errar nos exercícios entra aqui e volta na revisão." icon={Bug} tone="green" />
       <div className="space-y-4">
-        <Card title="Registrar um erro" icon={ListPlus} tone="violet">
+        <Card title="Registrar um erro" icon={ListPlus} tone="green">
           <details>
           <summary className="cursor-pointer font-medium">Anotar um erro que você percebeu</summary>
           <form
@@ -36,7 +36,7 @@ export function Mistakes() {
           </form>
           </details>
         </Card>
-        <Card title="Registrados" icon={Bug} tone="pink">
+        <Card title="Registrados" icon={Bug} tone="green">
           {!s.mistakes.length ? (
             <p className="text-muted">Nenhum erro registrado ainda.</p>
           ) : (
@@ -84,7 +84,7 @@ export function ProgressPage() {
   ];
   return (
     <>
-      <PageHeader title="Progresso" subtitle="Atividade realizada não é o mesmo que proficiência." icon={ChartColumn} tone="cyan" />
+      <PageHeader title="Progresso" subtitle="Atividade realizada não é o mesmo que proficiência." icon={ChartColumn} />
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {stats.map(([label, n]) => <Card key={label}><p className="text-gradient text-3xl font-extrabold">{n}</p><p className="text-sm text-muted">{label}</p></Card>)}
@@ -99,7 +99,7 @@ export function ProgressPage() {
             <ul className="text-sm">{Object.entries(s.scores).map(([id, r]) => <li key={id}>{id}: {r.right}/{r.total} em {brDate(r.date)}</li>)}</ul>
           ) : <p className="text-muted">Ainda não avaliado.</p>}
         </Card>
-        <Card title="Autoavaliações de speaking">
+        <Card title="Autoavaliações de speaking" tone="pink">
           {s.ratings.length ? (
             <div className="table-wrap">
               <table>
@@ -146,7 +146,7 @@ export function Settings() {
     <>
       <PageHeader title="Configurações" icon={Gear} />
       <div className="space-y-4">
-        <Card title="Tema" icon={Palette} tone="pink">
+        <Card title="Tema" icon={Palette}>
           <ThemePicker />
         </Card>
         <Card title="Preferências" icon={Gear}>
@@ -168,7 +168,7 @@ export function Settings() {
             <label className="block text-sm">Velocidade da voz: {s.prefs.rate}x<input type="range" className="mt-2 block w-full" min={0.7} max={1.2} step={0.05} value={s.prefs.rate} onChange={(e) => set({ rate: Number(e.target.value) })} /></label>
           </div>
         </Card>
-        <Card title="Seus dados" icon={Database} tone="cyan">
+        <Card title="Seus dados" icon={Database}>
           <p className="mb-3 text-sm text-muted">Tudo fica neste navegador. Nada é enviado pelo app.</p>
           <div className="flex flex-wrap gap-2">
             <button className="btn" onClick={exportBackup}>Exportar backup</button>

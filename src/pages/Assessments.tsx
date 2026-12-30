@@ -73,7 +73,7 @@ export function Diagnostic() {
   return (
     <div className="space-y-4">
       <PageHeader title="Diagnóstico inicial" subtitle="Cada habilidade é registrada separada. Não define nível CEFR e pode ser feito em partes." icon={ClipboardCheck} />
-      <Card title="Speaking">
+      <Card title="Speaking" tone="pink">
         <p className="mb-3 text-sm text-muted">Grave até 2 minutos em cada. Guarde as gravações para comparar na semana 12.</p>
         {SPEAKING_PROMPTS.map((p, i) => (
           <div key={p} className="mb-4 space-y-3 border-t border-line pt-3">
@@ -83,13 +83,13 @@ export function Diagnostic() {
           </div>
         ))}
       </Card>
-      <Card title="Listening"><Listening id="diag-listening" {...LISTENING} /></Card>
+      <Card title="Listening" tone="cyan"><Listening id="diag-listening" {...LISTENING} /></Card>
       <Card title="Reading">
         <p className="mb-4" lang="en">{READING.text}</p>
         <Choices id="diag-reading" label="Reading" questions={READING.questions} />
       </Card>
-      <Card title="Grammar e Vocabulary"><Fill id="diag-grammar" label="Grammar" items={GRAMMAR} /></Card>
-      <Card title="Writing"><WritingTask id="diag-writing" {...WRITING} /></Card>
+      <Card title="Grammar e Vocabulary" tone="amber"><Fill id="diag-grammar" label="Grammar" items={GRAMMAR} /></Card>
+      <Card title="Writing" tone="amber"><WritingTask id="diag-writing" {...WRITING} /></Card>
     </div>
   );
 }
@@ -121,7 +121,7 @@ export function Roleplay() {
     <div className="space-y-4">
       <PageHeader title="Roleplay e revisão" subtitle="Semana 1, dia 5. Cenário: primeiro dia em um time internacional." icon={MessagesSquare} tone="pink" />
       {ROLEPLAY.map((q, i) => (
-        <Card key={q} title={`Pergunta ${i + 1}`}>
+        <Card key={q} title={`Pergunta ${i + 1}`} tone="pink">
           <p className="mb-3" lang="en">{q}</p>
           <Recorder context={`roleplay-s1-${i}`} />
         </Card>
@@ -155,14 +155,14 @@ export function Assessment() {
   return (
     <div className="space-y-4">
       <PageHeader title="Avaliação semanal" subtitle="Semana 1, dia 6." icon={Trophy} tone="amber" />
-      <Card title="Speaking">
+      <Card title="Speaking" tone="pink">
         <p className="mb-3">Apresente-se em 1 a 2 minutos, sem ler.</p>
         <Recorder context="aval-s1-speaking" />
         <div className="mt-3"><SelfRating context="aval-s1-speaking" /></div>
       </Card>
-      <Card title="Listening"><Listening id="aval-s1-listening" dialogue={l.dialogue} questions={l.questions} /></Card>
-      <Card title="Recall"><Fill id="aval-s1-recall" label="Recall" items={items} /></Card>
-      <Card title="Writing">
+      <Card title="Listening" tone="cyan"><Listening id="aval-s1-listening" dialogue={l.dialogue} questions={l.questions} /></Card>
+      <Card title="Recall" tone="violet"><Fill id="aval-s1-recall" label="Recall" items={items} /></Card>
+      <Card title="Writing" tone="amber">
         <WritingTask id="aval-s1-writing" prompt="Write a short message introducing yourself in the team chat (4 to 6 sentences)." checklist={['Diz quem você é', 'Diz sua função', 'Tem de 4 a 6 frases', 'Usa tom cordial']} />
       </Card>
       <Card title="Concluir">
