@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
 import { Headphones, Layers, Mic, PenLine, Puzzle, Repeat } from 'lucide-react';
 import { Card, PageHeader, Soon } from '../components/ui';
@@ -66,7 +67,9 @@ export function ListeningLab() {
 }
 
 export function Chunks() {
-  const [q, setQ] = useState('');
+  const [params, setParams] = useSearchParams();
+  const q = params.get('q') ?? '';
+  const setQ = (value: string) => setParams(value ? { q: value } : {}, { replace: true });
   const [lesson, setLesson] = useState('');
   const list = ALL_CHUNKS.filter((c) => (!lesson || c.lesson === lesson) && `${c.en} ${c.pt}`.toLowerCase().includes(q.toLowerCase()));
   return (

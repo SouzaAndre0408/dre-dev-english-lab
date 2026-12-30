@@ -8,7 +8,7 @@ import { dueItems } from '../components/ReviewQueue';
 import { dayTitle, WEEKS } from '../content/curriculum';
 import { ALL_CHUNKS, LESSONS } from '../content/week1';
 import { brDate, dayKey } from '../lib/dates';
-import { blocksOf, doneMinutes } from '../lib/state';
+import { blocksOf, doneMinutes, practiceDays } from '../lib/state';
 import { ACHIEVEMENTS } from '../lib/game';
 import { play } from '../lib/sound';
 import { useStore } from '../lib/store';
@@ -40,6 +40,7 @@ export default function Dashboard() {
   const current = blocks.find((b) => !today?.done[b.id]);
   const next = LESSONS.find((l) => !s.lessons[l.id]);
   const due = dueItems(s).length;
+  const practiced = practiceDays(s);
   const week = Array.from({ length: 7 }, (_, i) => dayKey(i - 6));
   const perDay = week.map((d) => doneMinutes(s.sessions[d]));
   const started = today && (minutes > 0 || Object.keys(today.seconds).length > 0 || today.running);
@@ -63,7 +64,7 @@ export default function Dashboard() {
             {!s.activity.length && <Link to="/diagnostico" className="btn py-3!"><ListChecks className="size-4" /> Fazer diagnóstico</Link>}
           </div>
         </div>
-        <div className="transition-transform duration-500 hover:scale-105 max-sm:mx-auto">
+        <div className="transition-transform duration-500 hover:scale-105 max-sm:hidden">
           <Ring value={minutes} max={goal} size={176} label={`${minutes} de ${goal} minutos hoje`}>
             <strong className="block text-4xl font-extrabold">{minutes}</strong>
             <span className="text-xs text-muted">de {goal} min hoje</span>
@@ -74,7 +75,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat icon={BookOpen} tone="blue" value={LESSONS.filter((l) => s.lessons[l.id]).length} total={LESSONS.length} label="aulas concluídas" to="/trilha" />
         <Stat icon={Layers} tone="violet" value={learned} total={ALL_CHUNKS.length} label="chunks em estudo" to="/chunks" />
-        <Stat icon={Flame} tone="green" value={perDay.filter(Boolean).length} total={6} label="dias nesta semana" to="/progresso" />
+        <Stat icon={Flame} tone="green" value={Math.min(6, week.filter((d) => practiced.has(d)).length)} total={6} label="dias nesta semana" to="/progresso" />
         <Stat icon={Medal} tone="amber" value={ACHIEVEMENTS.filter((a) => a.done(s)).length} total={ACHIEVEMENTS.length} label="conquistas" to="/conquistas" />
       </div>
 

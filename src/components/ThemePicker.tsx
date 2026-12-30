@@ -27,7 +27,7 @@ export function ThemePicker({ compact = false }: { compact?: boolean }) {
                 className={`group lift cursor-pointer rounded-2xl border-2 text-left ${compact ? 'flex items-center gap-2 p-1.5' : 'p-2.5'} ${current === t.id ? 'border-g1 bg-g1/15' : 'border-line bg-bg/40'}`}
               >
                 <span aria-hidden="true" className={`relative block shrink-0 overflow-hidden rounded-xl transition-transform group-hover:scale-105 ${compact ? 'h-7 w-11' : 'mb-2 h-16 w-full'}`} style={{ background: t.swatch[0] }}>
-                  <span className="absolute -right-2 -bottom-3 size-3/4 rounded-full blur-[2px]" style={{ background: `linear-gradient(135deg, ${t.swatch[1]}, ${t.swatch[2]})`, aspectRatio: '1', height: 'auto' }} />
+                  <span className="absolute inset-y-0 right-0 w-2/5 rounded-l-full" style={{ background: `linear-gradient(135deg, ${t.swatch[1]}, ${t.swatch[2]})` }} />
                   {!compact && <span className="absolute top-2 left-2 h-1.5 w-1/2 rounded-full" style={{ background: t.swatch[1] }} />}
                   {!compact && <span className="absolute top-5 left-2 h-1.5 w-1/3 rounded-full opacity-70" style={{ background: t.swatch[2] }} />}
                 </span>

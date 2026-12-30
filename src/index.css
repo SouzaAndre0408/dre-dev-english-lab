@@ -208,3 +208,6 @@ tbody tr:hover { background: color-mix(in srgb, var(--g1) 12%, transparent); }
 [data-theme="neon"] .btn-primary, [data-theme="neon"] .btn-primary:hover { background: linear-gradient(90deg, #39ff14, #c6ff6b 25%, #39ff14 50%, #c6ff6b 75%, #39ff14); background-size: 200% 100%; animation: neon-flow 3.5s linear infinite; }
 /* brilho que respira no anel, no logo e no item ativo do menu */
 [data-theme="neon"] .ring-glow, [data-theme="neon"] .brand-mark, [data-theme="neon"] nav a[aria-current="page"] svg { animation: neon-breathe 3.6s ease-in-out infinite; }
+
+dialog[open] { animation: pop .18s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(-8px) scale(.98); } }

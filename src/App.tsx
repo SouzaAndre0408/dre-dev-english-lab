@@ -8,6 +8,7 @@ import { play, setSoundEnabled } from './lib/sound';
 import { setMotionForced, systemReducesMotion } from './lib/motion';
 import { CONFIG, NAV, SidebarContent } from './components/Sidebar';
 import { ThemePicker } from './components/ThemePicker';
+import { Search } from './components/Search';
 import { Celebrations } from './components/Celebrations';
 import { IconBadge, Ring } from './components/ui';
 import { blocksOf, doneMinutes } from './lib/state';
@@ -112,7 +113,8 @@ export default function App() {
                 <strong className="block truncate">{here.label}</strong>
               </span>
               <span className="ml-auto flex items-center gap-2">
-                <button className="btn px-2.5!" aria-pressed={s.prefs.sound} aria-label="Sons" title={s.prefs.sound ? 'Som ligado' : 'Som desligado'} onClick={() => { setSoundEnabled(!s.prefs.sound); setPrefs({ sound: !s.prefs.sound }); play('ok'); }}>
+                <Search />
+                <button className="btn px-2.5! max-sm:hidden!" aria-pressed={s.prefs.sound} aria-label="Sons" title={s.prefs.sound ? 'Som ligado' : 'Som desligado'} onClick={() => { setSoundEnabled(!s.prefs.sound); setPrefs({ sound: !s.prefs.sound }); play('ok'); }}>
                   {s.prefs.sound ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
                 </button>
                 <div ref={themeBox} className="relative">

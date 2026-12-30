@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { grade, isDue, isMastered, newCard } from './review';
-import { addMistake, completeLesson, doneMinutes, emptyState, normalize, stopTimer, type DaySession } from './state';
+import { addMistake, completeLesson, doneMinutes, emptyState, normalize, practiceDays, stopTimer, type DaySession } from './state';
 import { matches } from './text';
 import { ALL_CHUNKS, LESSONS } from '../content/week1';
 import { MODULES, WEEKS } from '../content/curriculum';
@@ -58,5 +58,13 @@ describe('conteúdo', () => {
   it('confere respostas ignorando pontuação', () => {
     expect(matches(' From,as , at. ', ['from, as, at'])).toBe(true);
     expect(matches('Which team are you on?', ['which team are you on'])).toBe(true);
+  });
+});
+
+describe('dias com prática', () => {
+  it('conta aula concluída mesmo sem minutos cronometrados, sem repetir o dia', () => {
+    const s = completeLesson(completeLesson(emptyState(), 's1d1', [], 'A'), 's1d2', [], 'B');
+    expect(practiceDays(s).size).toBe(1);
+    expect(practiceDays(emptyState()).size).toBe(0);
   });
 });

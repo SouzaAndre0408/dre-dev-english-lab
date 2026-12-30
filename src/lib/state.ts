@@ -88,6 +88,10 @@ export function normalize(raw: unknown): State {
 
 /* ---------- operações (todas puras) ---------- */
 
+/** dias em que houve prática: minutos de sessão ou qualquer atividade (aula, listening, fala) */
+export const practiceDays = (s: State) =>
+  new Set([...Object.keys(s.sessions).filter((d) => doneMinutes(s.sessions[d]) > 0), ...s.activity.map((a) => a.date)]);
+
 export const addActivity = (s: State, text: string): State => ({
   ...s,
   activity: [{ date: dayKey(), text }, ...s.activity].slice(0, 100),

@@ -34,7 +34,7 @@ export default function LessonPage() {
             const ok = (i === 2 && listened) || (i === 5 && spoke) || (i === 6 && done);
             return (
               <li key={label} className="shrink-0 grow">
-                <button className={`btn w-full px-2.5! py-1! text-xs! ${ok ? 'border-success! text-success' : ''}`} onClick={() => goTo(i)}>{ok ? '✓' : i + 1} {label}</button>
+                <button className={`btn w-full px-2.5! py-1.5! text-xs! ${ok ? 'border-success! text-success' : ''}`} onClick={() => goTo(i)}>{ok ? '✓' : i + 1} {label}</button>
               </li>
             );
           })}

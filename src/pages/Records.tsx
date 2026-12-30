@@ -5,8 +5,9 @@ import { ACHIEVEMENTS, levelOf, XP, XP_PER_LEVEL, xpOf } from '../lib/game';
 import { ThemePicker } from '../components/ThemePicker';
 import { play } from '../lib/sound';
 import { COMMON_ERRORS, RUBRIC } from '../content/reference';
+import { LESSONS } from '../content/week1';
 import { brDate, dayKey } from '../lib/dates';
-import { addMistake, doneMinutes, normalize, spentSeconds } from '../lib/state';
+import { addMistake, doneMinutes, normalize, spentSeconds, practiceDays } from '../lib/state';
 import { clearAll, update, useStore } from '../lib/store';
 import { isMastered } from '../lib/review';
 import { canSpeak, useVoices } from '../lib/speech';
@@ -73,12 +74,15 @@ export function Mistakes() {
   );
 }
 
+/** nome legível do exercício no lugar do código interno */
+const scoreName = (id: string) => LESSONS.find((l) => l.id === id)?.title ?? (id === 'diag-listening' ? 'Diagnóstico de listening' : id === 'diag-reading' ? 'Diagnóstico de leitura' : id);
+
 export function ProgressPage() {
   const s = useStore();
   const days = Object.entries(s.sessions).filter(([, d]) => doneMinutes(d) > 0 || spentSeconds(d) > 0).sort().reverse();
   const stats: [string, number][] = [
     ['Minutos concluídos', days.reduce((n, [, d]) => n + doneMinutes(d), 0)],
-    ['Dias com prática', days.filter(([, d]) => doneMinutes(d) > 0).length],
+    ['Dias com prática', practiceDays(s).size],
     ['Aulas concluídas', Object.keys(s.lessons).length],
     ['Itens dominados', Object.values(s.cards).filter(isMastered).length],
   ];
@@ -92,11 +96,11 @@ export function ProgressPage() {
         <Card title="Atividade por dia">
           {days.length ? (
             <ul className="text-sm">{days.slice(0, 14).map(([date, d]) => <li key={date}>{brDate(date)}: {doneMinutes(d)} min concluídos · {Math.round(spentSeconds(d) / 60)} min cronometrados</li>)}</ul>
-          ) : <p className="text-muted">Conclua um bloco da sessão diária para começar.</p>}
+          ) : <p className="text-muted">Os minutos aparecem aqui quando você conclui um bloco da sessão diária.</p>}
         </Card>
         <Card title="Resultados de exercícios">
           {Object.keys(s.scores).length ? (
-            <ul className="text-sm">{Object.entries(s.scores).map(([id, r]) => <li key={id}>{id}: {r.right}/{r.total} em {brDate(r.date)}</li>)}</ul>
+            <ul className="text-sm">{Object.entries(s.scores).map(([id, r]) => <li key={id}>{scoreName(id)}: {r.right}/{r.total} em {brDate(r.date)}</li>)}</ul>
           ) : <p className="text-muted">Ainda não avaliado.</p>}
         </Card>
         <Card title="Autoavaliações de speaking" tone="pink">
