@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --text: #0f172a; --muted: #475569; --line: #e2e8f0;
+  --primary: #0f766e; --on-primary: #ffffff; --success: #15803d; --warning: #b45309; --danger: #b91c1c;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #0b1220; --surface: #111c2e; --text: #f8fafc; --muted: #b6c2d2; --line: #29384d;
+  --primary: #2dd4bf; --on-primary: #04211d; --success: #4ade80; --warning: #fbbf24; --danger: #f87171;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+}
+
+body { background: var(--bg); color: var(--text); line-height: 1.6; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+@utility card { @apply bg-surface border border-line rounded-2xl p-5 min-w-0; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed hover:border-primary; }
+@utility btn-primary { @apply btn bg-primary text-on-primary border-primary hover:brightness-110; }
+@utility input { @apply w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm; }
+@utility tag { @apply inline-block rounded-full border border-line px-2.5 py-0.5 text-xs text-muted; }
+@utility h2 { @apply text-lg font-semibold; }
+.table-wrap { @apply overflow-x-auto; }
+.table-wrap table { @apply w-full text-sm text-left; }
+.table-wrap th, .table-wrap td { @apply border-b border-line py-2 pr-4 align-top; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
