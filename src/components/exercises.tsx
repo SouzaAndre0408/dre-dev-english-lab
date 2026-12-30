@@ -8,6 +8,7 @@ import { update, useStore } from '../lib/store';
 import { dayKey } from '../lib/dates';
 import { addActivity, addMistake } from '../lib/state';
 import { matches } from '../lib/text';
+import { Option } from './Option';
 
 export function useSpeaker() {
   const { prefs } = useStore();
@@ -50,13 +51,11 @@ export function Listening({ id, dialogue, questions }: { id: string; dialogue: L
       {questions.map((q, i) => (
         <fieldset key={q.q} className="space-y-1">
           <legend className="font-medium">{q.q}</legend>
-          {q.options.map((o, j) => (
-            <label key={o} className="flex items-center gap-2 text-sm">
-              <input type="radio" name={`${id}-${i}`} checked={picked[i] === j} onChange={() => { setPicked({ ...picked, [i]: j }); setChecked(false); }} />
-              {o}
-              {checked && picked[i] === j && <span className={j === q.answer ? 'text-success' : 'text-danger'}>{j === q.answer ? '✓ certo' : '✗ tente de novo'}</span>}
-            </label>
-          ))}
+          <div className="grid gap-2 sm:grid-cols-3">
+            {q.options.map((o, j) => (
+              <Option key={o} name={`${id}-${i}`} text={o} checked={picked[i] === j} result={checked && picked[i] === j ? j === q.answer : undefined} onChange={() => { setPicked({ ...picked, [i]: j }); setChecked(false); }} />
+            ))}
+          </div>
         </fieldset>
       ))}
       <div className="flex flex-wrap items-center gap-2">
@@ -81,7 +80,7 @@ export function Listening({ id, dialogue, questions }: { id: string; dialogue: L
               const second = people.indexOf(l.who) % 2 === 1;
               return (
                 <li key={i} className={`flex items-end gap-2 ${second ? 'flex-row-reverse' : ''}`}>
-                  <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-full font-bold text-white ${second ? 'bg-linear-to-br from-pink to-g1' : 'bg-linear-to-br from-g1 to-accent'}`}>{l.who[0]}</span>
+                  <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-full font-bold text-white ${second ? 'bg-pink text-surface!' : 'bg-linear-to-br from-(--btn1) to-(--btn2) text-on-primary!'}`}>{l.who[0]}</span>
                   <span className={`max-w-[80%] rounded-2xl border p-3 transition-colors ${line === i ? 'border-accent bg-accent/15' : 'border-line bg-bg/60'}`}>
                     <strong className="block text-xs text-muted">{l.who}</strong>{l.text}
                   </span>

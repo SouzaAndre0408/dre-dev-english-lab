@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
-import { Bug, ChartColumn, Check, Database, Lock, Medal, Palette, Settings as Gear } from 'lucide-react';
+import { Bug, BookMarked, ChartColumn, Check, ListPlus, Database, Lock, Medal, Palette, Settings as Gear } from 'lucide-react';
 import { Card, PageHeader, Progress } from '../components/ui';
 import { ACHIEVEMENTS, levelOf, XP, XP_PER_LEVEL, xpOf } from '../lib/game';
-import { THEMES } from '../lib/themes';
+import { ThemePicker } from '../components/ThemePicker';
 import { play } from '../lib/sound';
 import { COMMON_ERRORS, RUBRIC } from '../content/reference';
 import { brDate, dayKey } from '../lib/dates';
@@ -19,9 +19,11 @@ export function Mistakes() {
     <>
       <PageHeader title="Meus erros" subtitle="O que você errar nos exercícios entra aqui e volta na revisão." icon={Bug} tone="pink" />
       <div className="space-y-4">
-        <Card title="Registrar um erro">
+        <Card title="Registrar um erro" icon={ListPlus} tone="violet">
+          <details>
+          <summary className="cursor-pointer font-medium">Anotar um erro que você percebeu</summary>
           <form
-            className="grid gap-3 md:grid-cols-2"
+            className="mt-3 grid gap-3 md:grid-cols-2"
             onSubmit={(e) => { e.preventDefault(); update((st) => addMistake(st, form)); setForm(blank); }}
           >
             <input className="input" required aria-label="O que você disse" placeholder="O que você disse" value={form.original} onChange={(e) => setForm({ ...form, original: e.target.value })} />
@@ -32,14 +34,15 @@ export function Mistakes() {
             </select>
             <button className="btn-primary justify-self-start">Salvar</button>
           </form>
+          </details>
         </Card>
-        <Card title="Registrados">
+        <Card title="Registrados" icon={Bug} tone="pink">
           {!s.mistakes.length ? (
             <p className="text-muted">Nenhum erro registrado ainda.</p>
           ) : (
             <ul className="space-y-3">
               {s.mistakes.map((m) => (
-                <li key={m.id} className="rounded-lg border border-line p-3 text-sm">
+                <li key={m.id} className="lift rounded-2xl border border-line border-l-4 border-l-pink bg-bg/40 p-3 text-sm">
                   <p><s>{m.original}</s> → <strong>{m.fixed}</strong></p>
                   <p className="text-muted">{m.note}</p>
                   <p className="text-xs text-muted">
@@ -54,13 +57,16 @@ export function Mistakes() {
             </ul>
           )}
         </Card>
-        <Card title="Erros comuns de brasileiros">
-          <div className="table-wrap">
+        <Card title="Erros comuns de brasileiros" icon={BookMarked} tone="amber">
+          <details>
+          <summary className="cursor-pointer font-medium">Ver a lista de referência</summary>
+          <div className="table-wrap mt-3">
             <table>
               <thead><tr><th>Evite</th><th>Prefira</th><th>Por quê</th></tr></thead>
               <tbody>{COMMON_ERRORS.map(([a, b, c]) => <tr key={a}><td>{a}</td><td><strong>{b}</strong></td><td>{c}</td></tr>)}</tbody>
             </table>
           </div>
+          </details>
         </Card>
       </div>
     </>
@@ -141,15 +147,7 @@ export function Settings() {
       <PageHeader title="Configurações" icon={Gear} />
       <div className="space-y-4">
         <Card title="Tema" icon={Palette} tone="pink">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {[{ id: 'system' as const, name: 'Do sistema', desc: 'Segue o seu computador', swatch: ['#090617', '#f4f8ff', '#8b5cf6'] }, ...THEMES].map((t) => (
-              <button key={t.id} aria-pressed={s.prefs.theme === t.id} onClick={() => { play('tap'); set({ theme: t.id }); }} className={`lift cursor-pointer rounded-2xl border-2 p-3 text-left ${s.prefs.theme === t.id ? 'border-g1 bg-g1/15' : 'border-line'}`}>
-                <span className="mb-2 flex h-9 overflow-hidden rounded-lg" aria-hidden="true">{t.swatch.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}</span>
-                <strong className="flex items-center gap-1 text-sm">{t.name}{s.prefs.theme === t.id && <Check className="size-4 text-success" />}</strong>
-                <span className="text-xs text-muted">{t.desc}</span>
-              </button>
-            ))}
-          </div>
+          <ThemePicker />
         </Card>
         <Card title="Preferências" icon={Gear}>
           <div className="grid gap-3 md:grid-cols-2">
@@ -202,8 +200,8 @@ export function Achievements() {
           {ACHIEVEMENTS.map((a) => {
             const got = a.done(s);
             return (
-              <li key={a.id} className={`card lift text-center ${got ? 'border-warning/60!' : ''}`}>
-                <span aria-hidden="true" className={`mx-auto mb-2 grid size-16 place-items-center rounded-full text-3xl ${got ? 'bg-linear-to-br from-g1 to-accent shadow-lg shadow-g1/40' : 'bg-line/60 grayscale'}`}>{a.icon}</span>
+              <li key={a.id} className={`group card lift text-center ${got ? 'border-warning/60!' : ''}`}>
+                <span aria-hidden="true" className={`mx-auto mb-2 grid size-16 place-items-center rounded-full text-3xl transition-transform duration-300 group-hover:scale-115 group-hover:rotate-12 ${got ? 'bg-linear-to-br from-(--btn1) to-(--btn2) shadow-lg shadow-g1/40' : 'bg-line/60 grayscale'}`}>{a.icon}</span>
                 <strong className="block">{a.title}</strong>
                 <span className="block text-xs text-muted">{a.desc}</span>
                 <span className={`mt-2 inline-flex items-center gap-1 text-xs font-bold ${got ? 'text-success' : 'text-muted'}`}>

@@ -10,6 +10,7 @@ import { dayKey } from '../lib/dates';
 import { addActivity, addMistake, completeLesson } from '../lib/state';
 import { update, useStore } from '../lib/store';
 import { matches } from '../lib/text';
+import { Option } from '../components/Option';
 
 const saveScore = (id: string, right: number, total: number, label: string) => {
   play(right >= total * 0.7 ? 'ok' : 'no');
@@ -101,11 +102,9 @@ function Choices({ id, label, questions }: { id: string; label: string; question
       {questions.map((q, i) => (
         <fieldset key={q.q}>
           <legend className="font-medium">{q.q}</legend>
-          {q.options.map((o, j) => (
-            <label key={o} className="flex items-center gap-2 text-sm">
-              <input type="radio" name={`${id}-${i}`} checked={picked[i] === j} onChange={() => setPicked({ ...picked, [i]: j })} /> {o}
-            </label>
-          ))}
+          <div className="mt-1 grid gap-2 sm:grid-cols-3">
+            {q.options.map((o, j) => <Option key={o} name={`${id}-${i}`} text={o} checked={picked[i] === j} onChange={() => setPicked({ ...picked, [i]: j })} />)}
+          </div>
         </fieldset>
       ))}
       <button className="btn" disabled={Object.keys(picked).length < questions.length} onClick={() => saveScore(id, questions.filter((q, i) => picked[i] === q.answer).length, questions.length, label)}>

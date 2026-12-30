@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Headphones, Layers, Mic, PartyPopper, PenLine, Repeat, Timer, type LucideIcon } from 'lucide-react';
-import { Card, PageHeader, Progress, TONES, type Tone } from '../components/ui';
+import { PartyPopper, Timer } from 'lucide-react';
+import { BLOCK_LOOK as LOOK } from '../components/look';
+import { Card, PageHeader, Progress, TONES } from '../components/ui';
 import { play } from '../lib/sound';
 import { ChunkList } from '../components/ChunkList';
 import { Listening, Practice, SelfRating } from '../components/exercises';
@@ -11,10 +12,6 @@ import { LESSONS, ROLEPLAY, type Lesson } from '../content/week1';
 import { dayKey } from '../lib/dates';
 import { addActivity, blocksOf, doneMinutes, spentSeconds, stopTimer, type BlockId, type DaySession } from '../lib/state';
 import { update, useStore } from '../lib/store';
-
-const LOOK: Record<BlockId, [LucideIcon, Tone]> = {
-  chunks: [Layers, 'violet'], listening: [Headphones, 'cyan'], speaking: [Mic, 'pink'], grammar: [PenLine, 'amber'], review: [Repeat, 'green'],
-};
 
 const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 
