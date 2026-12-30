@@ -4,7 +4,7 @@ export const THEMES = [
   { id: 'oceano', name: 'Oceano Profundo', desc: 'Azul royal e turquesa', dark: true, swatch: ['#06111f', '#0ea5e9', '#2dd4bf'] },
   { id: 'gamer', name: 'Arena Gamer', desc: 'Roxo neon e verde', dark: true, swatch: ['#0b0718', '#a855f7', '#39ff88'] },
   { id: 'carbono', name: 'Carbono & Âmbar', desc: 'Grafite, âmbar e laranja', dark: true, swatch: ['#111316', '#f59e0b', '#f97316'] },
-  { id: 'floresta', name: 'Aurora Verde', desc: 'Verde-escuro e esmeralda', dark: true, swatch: ['#04130f', '#10b981', '#a3e635'] },
+  { id: 'neon', name: 'Neon Flúor', desc: 'Roxo e verde neon no escuro', dark: true, swatch: ['#07060c', '#8b2bff', '#39ff14'] },
   { id: 'claro', name: 'Manhã Clara', desc: 'Azul intenso e amarelo', dark: false, swatch: ['#f4f8ff', '#2563eb', '#f59e0b'] },
   { id: 'calmo', name: 'Brisa Calma', desc: 'Esmeralda e turquesa', dark: false, swatch: ['#f0faf7', '#0f9d80', '#84cc16'] },
   { id: 'sakura', name: 'Sakura', desc: 'Rosa, magenta e violeta', dark: false, swatch: ['#fff3f8', '#e11d74', '#8b5cf6'] },

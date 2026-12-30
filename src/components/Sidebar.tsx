@@ -32,7 +32,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 export function Brand() {
   return (
     <Link to="/" className="group flex items-center gap-3 px-1" aria-label="DRE.dev English Lab, início">
-      <Logo className="size-11 drop-shadow-[0_6px_14px_rgb(219_39_119/0.55)] transition-transform group-hover:scale-110 group-hover:-rotate-6" />
+      <Logo className="size-11 drop-shadow-[0_6px_14px_color-mix(in_srgb,var(--g1)_60%,transparent)] transition-transform group-hover:scale-110 group-hover:-rotate-6" />
       <span className="leading-tight">
         <strong className="block text-lg">DRE<span className="text-primary">.dev</span></strong>
         <span className="block text-[0.68rem] font-bold tracking-[0.18em] text-muted uppercase">English Lab</span>

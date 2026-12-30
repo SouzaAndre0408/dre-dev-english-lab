@@ -1,33 +1,25 @@
 @import "tailwindcss";
 
 /* ---------- temas: 5 escuros, 5 claros ---------- */
-:root, :root[data-theme="nova"], :root[data-theme="oceano"], :root[data-theme="gamer"], :root[data-theme="carbono"], :root[data-theme="floresta"] {
-  --bg: #090617; --surface: #17102f; --raised: #211543; --side: #100b24; --line: #372a63;
-  --text: #f8f7ff; --muted: #b9b2d3; --primary: #c4b5fd; --on-primary: #ffffff; --accent: #22d3ee;
-  --g1: #8b5cf6; --g2: #3b82f6; --g3: #22d3ee; --btn1: #7c3aed; --btn2: #2563eb;
-  --success: #34d399; --warning: #fbbf24; --danger: #f87171; --pink: #f472b6; --shade: rgb(0 0 0 / .7);
-  color-scheme: dark;
+:root, :root[data-theme="nova"], :root[data-theme="oceano"], :root[data-theme="gamer"], :root[data-theme="carbono"], :root[data-theme="neon"] {
+  /* roxo é a base, verde fluorescente é a ação, rosa aparece só no hover */
+  --bg: #07060c; --surface: #100b1c; --raised: #1a1130; --side: #0b0815; --line: #34215c;
+  --text: #f6f3ff; --muted: #b5abd3; --primary: #c59bff; --on-primary: #07060c; --accent: #39ff14;
+  --g1: #8b2bff; --g2: #6a1fd8; --g3: #39ff14; --btn1: #39ff14; --btn2: #8dff57;
+  --success: #39ff14; --warning: #ccff33; --danger: #ff6b8b; --pink: #c59bff;
 }
-:root[data-theme="oceano"] {
-  --bg: #06111f; --surface: #102944; --raised: #173957; --side: #0a1b30; --line: #25547f;
-  --text: #f0f9ff; --muted: #b3cde6; --primary: #8adbff; --accent: #2dd4bf;
-  --g1: #0ea5e9; --g2: #2563eb; --g3: #2dd4bf; --btn1: #1d4ed8; --btn2: #0f766e;
-}
-:root[data-theme="gamer"] {
-  --bg: #0b0718; --surface: #170d2b; --raised: #24113d; --side: #130b25; --line: #4a2579;
-  --text: #faf5ff; --muted: #c6b6e2; --primary: #d6adff; --accent: #39ff88; --success: #39ff88;
-  --g1: #a855f7; --g2: #7c3aed; --g3: #39ff88; --btn1: #6d28d9; --btn2: #9333ea; --pink: #ff7abd;
-}
-:root[data-theme="carbono"] {
-  --bg: #111316; --surface: #1c2027; --raised: #292d36; --side: #181a20; --line: #414755;
-  --text: #fff7ed; --muted: #c3bbb0; --primary: #fcc75f; --on-primary: #1a1000; --accent: #fbbf24;
-  --g1: #f59e0b; --g2: #f97316; --g3: #fb7185; --btn1: #fbbf24; --btn2: #f97316; --pink: #ff96a6;
-}
-:root[data-theme="floresta"] {
-  --bg: #04130f; --surface: #0b241d; --raised: #12352b; --side: #071b15; --line: #1f5143;
-  --text: #ecfdf5; --muted: #a9cfc0; --primary: #6ee7b7; --accent: #a3e635;
-  --g1: #10b981; --g2: #0d9488; --g3: #a3e635; --btn1: #047857; --btn2: #0f766e;
-}
+[data-theme="neon"] .card { border-color: color-mix(in srgb, #8b2bff 55%, var(--line)); box-shadow: 0 0 24px -14px rgb(139 43 255 / .9), 0 18px 40px -22px var(--shade); }
+[data-theme="neon"] .card:hover { border-color: #8b2bff; box-shadow: 0 0 16px -5px rgb(139 43 255 / .8), 0 0 46px -16px rgb(57 255 20 / .45); }
+[data-theme="neon"] .lift:hover { border-color: #ff4fd8; box-shadow: 0 0 12px -5px rgb(255 79 216 / .65), 0 0 40px -14px rgb(139 43 255 / .85); }
+[data-theme="neon"] .btn:not(.btn-primary) { border-color: color-mix(in srgb, #8b2bff 75%, var(--line)); }
+[data-theme="neon"] .btn:not(.btn-primary):hover { border-color: #39ff14; box-shadow: 0 0 16px -6px #39ff14; }
+[data-theme="neon"] .btn-primary { box-shadow: 0 0 18px -6px #39ff14; }
+[data-theme="neon"] .btn-primary:hover { box-shadow: 0 0 22px -4px #39ff14, 0 10px 30px -12px #ff4fd8; }
+[data-theme="neon"] .text-gradient { background-image: linear-gradient(90deg, #c59bff 15%, #39ff14 90%); }
+[data-theme="neon"] .grid-texture { background-image: linear-gradient(rgb(139 43 255 / .22) 1px, transparent 1px), linear-gradient(90deg, rgb(139 43 255 / .22) 1px, transparent 1px); }
+[data-theme="neon"] .brand-mark rect { fill: #7a1fe0; }
+[data-theme="neon"] .brand-mark path:last-of-type { stroke: #39ff14; }
+
 :root[data-theme="claro"], :root[data-theme="calmo"], :root[data-theme="sakura"], :root[data-theme="ametista"], :root[data-theme="cafe"] {
   --bg: #f4f8ff; --surface: #ffffff; --raised: #eaf1ff; --side: #ffffff; --line: #c6d6f2;
   --text: #17233d; --muted: #46546f; --primary: #1a47c4; --on-primary: #ffffff; --accent: #0b6379;
@@ -164,3 +156,25 @@ tbody tr:hover { background: color-mix(in srgb, var(--g1) 12%, transparent); }
 @media (prefers-reduced-motion: reduce) {
   html:not([data-motion="on"]) *, html:not([data-motion="on"]) *::before, html:not([data-motion="on"]) *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Neon em movimento: só transform, posição do degradê e brilho, sempre devagar ---------- */
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes neon-spin { to { --spin: 360deg; } }
+@keyframes neon-flow { to { background-position: -200% 0; } }
+@keyframes neon-aurora { 0% { transform: translate3d(-4%, -2%, 0) scale(1); } 50% { transform: translate3d(5%, 4%, 0) scale(1.14); } 100% { transform: translate3d(-4%, -2%, 0) scale(1); } }
+@keyframes neon-breathe { 0%, 100% { filter: drop-shadow(0 0 3px rgb(139 43 255 / .7)); } 50% { filter: drop-shadow(0 0 14px rgb(57 255 20 / .75)); } }
+
+/* aurora ao fundo */
+[data-theme="neon"] body::before { content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none; animation: neon-aurora 18s ease-in-out infinite;
+  background: radial-gradient(34rem 26rem at 22% 28%, rgb(139 43 255 / .26), transparent 68%), radial-gradient(30rem 24rem at 80% 66%, rgb(57 255 20 / .11), transparent 68%), radial-gradient(22rem 18rem at 70% 18%, rgb(255 79 216 / .09), transparent 68%); }
+/* borda que gira no destaque do Dashboard */
+[data-theme="neon"] .hero::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none; animation: neon-spin 7s linear infinite;
+  background: conic-gradient(from var(--spin), #8b2bff, #39ff14 22%, #8b2bff 45%, #ff4fd8 62%, #8b2bff 80%, #8b2bff);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+/* títulos, barras, linhas dos cartões e botão principal com a cor fluindo */
+[data-theme="neon"] .text-gradient { background-image: linear-gradient(90deg, #c59bff, #39ff14 25%, #c59bff 50%, #39ff14 75%, #c59bff); background-size: 200% 100%; animation: neon-flow 8s linear infinite; }
+[data-theme="neon"] .progress-fill { background: linear-gradient(90deg, #8b2bff, #39ff14 25%, #8b2bff 50%, #39ff14 75%, #8b2bff) !important; background-size: 200% 100% !important; animation: neon-flow 4s linear infinite; }
+[data-theme="neon"] .accent-line { background: linear-gradient(90deg, #8b2bff, #39ff14 25%, #8b2bff 50%, #39ff14 75%, #8b2bff) !important; background-size: 200% 100% !important; animation: neon-flow 6s linear infinite; }
+[data-theme="neon"] .btn-primary, [data-theme="neon"] .btn-primary:hover { background: linear-gradient(90deg, #39ff14, #c6ff6b 25%, #39ff14 50%, #c6ff6b 75%, #39ff14); background-size: 200% 100%; animation: neon-flow 3.5s linear infinite; }
+/* brilho que respira no anel, no logo e no item ativo do menu */
+[data-theme="neon"] .ring-glow, [data-theme="neon"] .brand-mark, [data-theme="neon"] nav a[aria-current="page"] svg { animation: neon-breathe 3.6s ease-in-out infinite; }

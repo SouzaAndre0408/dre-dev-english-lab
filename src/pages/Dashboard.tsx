@@ -15,7 +15,7 @@ import { useStore } from '../lib/store';
 function Stat({ icon, tone, value, total, label, to }: { icon: LucideIcon; tone: Tone; value: number; total: number; label: string; to: string }) {
   return (
     <Link to={to} onClick={() => play('tap')} className="group card lift block overflow-hidden p-4!">
-      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 transition-all group-hover:h-1.5" style={{ background: `linear-gradient(90deg, ${TONES[tone]}, transparent)` }} />
+      <span aria-hidden="true" className="accent-line absolute inset-x-0 top-0 h-1 transition-all group-hover:h-1.5" style={{ background: `linear-gradient(90deg, ${TONES[tone]}, transparent)` }} />
       <span className="mb-3 flex items-center gap-3">
         <span className="transition-transform duration-300 group-hover:scale-115 group-hover:-rotate-8"><IconBadge icon={icon} tone={tone} /></span>
         <span className="min-w-0 leading-tight">
@@ -47,7 +47,7 @@ export default function Dashboard() {
 
   return (
     <div className="stagger space-y-4">
-      <section className="card grid-texture flex flex-wrap items-center justify-between gap-6 overflow-hidden border-g1/40! p-6! md:p-8!">
+      <section className="hero card grid-texture flex flex-wrap items-center justify-between gap-6 overflow-hidden border-g1/40! p-6! md:p-8!">
         <motion.span aria-hidden="true" className="absolute -top-24 right-10 -z-10 size-72 rounded-full bg-g1/30 blur-3xl" animate={{ x: [0, -60, 0], y: [0, 30, 0] }} transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }} />
         <motion.span aria-hidden="true" className="absolute -bottom-28 left-1/4 -z-10 size-64 rounded-full bg-accent/20 blur-3xl" animate={{ x: [0, 70, 0], y: [0, -20, 0] }} transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }} />
         <div className="min-w-0 flex-1 basis-72">

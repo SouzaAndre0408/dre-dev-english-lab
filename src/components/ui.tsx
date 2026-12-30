@@ -37,7 +37,7 @@ export function PageHeader({ title, subtitle, icon, tone }: { title: string; sub
 export function Card({ title, children, className = '', icon, tone = 'violet' }: { title?: string; children: ReactNode; className?: string; icon?: LucideIcon; tone?: Tone }) {
   return (
     <section className={`card relative overflow-hidden ${className}`}>
-      {icon && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, ${TONES[tone]}, transparent)` }} />}
+      {icon && <span aria-hidden="true" className="accent-line absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, ${TONES[tone]}, transparent)` }} />}
       {title && (
         <div className="mb-3 flex items-center gap-3">
           {icon && <IconBadge icon={icon} tone={tone} />}
@@ -53,7 +53,7 @@ export function Progress({ value, max, label, color }: { value: number; max: num
   return (
     <div role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} className="h-2.5 overflow-hidden rounded-full bg-line/70">
       <motion.div
-        className="h-full rounded-full"
+        className="progress-fill h-full rounded-full"
         style={{ background: color ?? 'linear-gradient(90deg, var(--g1), var(--g2), var(--g3))' }}
         initial={{ width: 0 }}
         animate={{ width: `${max ? Math.min(100, (value / max) * 100) : 0}%` }}
@@ -66,7 +66,7 @@ export function Progress({ value, max, label, color }: { value: number; max: num
 export function Ring({ value, max, size = 160, label, children }: { value: number; max: number; size?: number; label: string; children: ReactNode }) {
   const pct = max ? Math.min(1, value / max) : 0;
   return (
-    <div className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }} role="img" aria-label={label}>
+    <div className="ring-glow relative grid shrink-0 place-items-center" style={{ width: size, height: size }} role="img" aria-label={label}>
       <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90 overflow-visible" aria-hidden="true">
         <defs>
           <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">

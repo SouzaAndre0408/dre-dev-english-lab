@@ -8,7 +8,7 @@ import { motionForced } from '../lib/motion';
 
 type Toast = { id: number; icon: string; title: string; text: string };
 
-const burst = () => confetti({ particleCount: 130, spread: 80, origin: { y: 0.7 }, disableForReducedMotion: !motionForced() });
+const burst = () => confetti({ colors: document.documentElement.dataset.theme === 'neon' ? ['#8b2bff', '#39ff14', '#ff4fd8'] : undefined, particleCount: 130, spread: 80, origin: { y: 0.7 }, disableForReducedMotion: !motionForced() });
 
 /** observa o progresso e comemora XP, níveis e conquistas novas */
 export function Celebrations() {

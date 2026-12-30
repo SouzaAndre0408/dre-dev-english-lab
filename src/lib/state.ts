@@ -66,7 +66,7 @@ export function normalize(raw: unknown): State {
   if (!isObj(raw)) return base;
   const p = isObj(raw.prefs) ? raw.prefs : {};
   // 'light' e 'dark' vêm da primeira versão do app
-  const theme = p.theme === 'light' ? 'claro' : p.theme === 'dark' ? 'nova' : p.theme;
+  const theme = p.theme === 'light' ? 'claro' : p.theme === 'dark' ? 'nova' : (p.theme as string) === 'floresta' ? 'neon' : p.theme;
   if (theme === 'system' || THEMES.some((t) => t.id === theme)) base.prefs.theme = theme as ThemeId;
   if (typeof p.sound === 'boolean') base.prefs.sound = p.sound;
   if (typeof p.motion === 'boolean') base.prefs.motion = p.motion;
